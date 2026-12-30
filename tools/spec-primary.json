@@ -1,0 +1,58 @@
+[
+  {
+    "name": "00-onboarding",
+    "url": "http://127.0.0.1:8765/prototype/pages/00-onboarding.html"
+  },
+  {
+    "name": "01-home",
+    "url": "http://127.0.0.1:8765/prototype/pages/01-home.html"
+  },
+  {
+    "name": "02-scan",
+    "url": "http://127.0.0.1:8765/prototype/pages/02-scan.html"
+  },
+  {
+    "name": "03-connect",
+    "url": "http://127.0.0.1:8765/prototype/pages/03-connect.html"
+  },
+  {
+    "name": "04-terminal",
+    "url": "http://127.0.0.1:8765/prototype/pages/04-terminal.html"
+  },
+  {
+    "name": "05-commands",
+    "url": "http://127.0.0.1:8765/prototype/pages/05-commands.html"
+  },
+  {
+    "name": "06-command-edit",
+    "url": "http://127.0.0.1:8765/prototype/pages/06-command-edit.html"
+  },
+  {
+    "name": "07-tasks",
+    "url": "http://127.0.0.1:8765/prototype/pages/07-tasks.html"
+  },
+  {
+    "name": "08-protocol-tools",
+    "url": "http://127.0.0.1:8765/prototype/pages/08-protocol-tools.html"
+  },
+  {
+    "name": "09-logs",
+    "url": "http://127.0.0.1:8765/prototype/pages/09-logs.html"
+  },
+  {
+    "name": "10-session-detail",
+    "url": "http://127.0.0.1:8765/prototype/pages/10-session-detail.html"
+  },
+  {
+    "name": "11-device-profile",
+    "url": "http://127.0.0.1:8765/prototype/pages/11-device-profile.html"
+  },
+  {
+    "name": "12-settings",
+    "url": "http://127.0.0.1:8765/prototype/pages/12-settings.html"
+  },
+  {
+    "name": "13-privacy",
+    "url": "http://127.0.0.1:8765/prototype/pages/13-privacy.html"
+  }
+]

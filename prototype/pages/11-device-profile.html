@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>设备档案 · 清流串口原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/proto.css">
+</head>
+<body data-page="device-profile">
+<div class="stage">
+  <div class="bezel">
+    <div class="phone">
+      <div class="statusbar"><span class="time">00:18</span><span class="punch"></span><span class="sysicons"><i data-icon="signal" class="ic"></i><span class="batt"></span></span></div>
+
+      <main class="app">
+        <div class="topbar">
+          <a class="iconbtn" href="01-home.html" aria-label="返回设备页"><i data-icon="chevron-left"></i></a>
+          <div class="tb-title"><h1>设备档案</h1></div>
+          <div class="tb-side wide"><button class="text-action" type="button" id="saveProfileBtn">保存</button></div>
+        </div>
+
+        <div class="page">
+          <div class="card" style="display:flex;align-items:flex-start;gap:12px;padding:14px 14px 13px">
+            <div class="dev-icon spp" style="width:46px;height:46px;border-radius:12px"><i data-icon="bluetooth" class="ic-24"></i></div>
+            <div class="flex-1 min-w-0">
+              <div class="dev-name" style="font-size:17px"><span class="nm" id="headName">采样泵控制器</span><span class="badge green"><span class="dot"></span>已连接</span></div>
+              <div class="dev-meta"><span>经典 SPP</span><span class="sep"></span><span class="mono">98:D3:31:F5:2A:10</span></div>
+            </div>
+            <button class="iconbtn ghost" type="button" id="favBtn" aria-label="收藏或取消收藏"><i data-icon="star" class="star-on"></i></button>
+          </div>
+
+          <div class="section-label"><span>基本信息</span></div>
+          <div class="group">
+            <div class="row">
+              <span class="row-icon bg-blue"><i data-icon="tag"></i></span>
+              <div class="row-main"><div class="row-title">设备名称</div></div>
+              <input class="inline-input" id="pName" value="采样泵控制器" maxlength="24" aria-label="设备名称">
+            </div>
+            <div class="row">
+              <span class="row-icon bg-gray"><i data-icon="edit"></i></span>
+              <div class="row-main"><div class="row-title">备注</div></div>
+              <input class="inline-input" id="pRemark" value="采样泵 1 档驱动，Modbus RTU 从站 1" aria-label="备注" style="font-size:12.5px">
+            </div>
+            <div class="row">
+              <span class="row-icon bg-teal"><i data-icon="map-pin"></i></span>
+              <div class="row-main"><div class="row-title">安装位置</div></div>
+              <input class="inline-input" value="取水口 2# 泵房" aria-label="安装位置">
+            </div>
+            <div class="row">
+              <span class="row-icon bg-teal"><i data-icon="droplet"></i></span>
+              <div class="row-main"><div class="row-title">监测点</div></div>
+              <input class="inline-input" value="取水口 2#" aria-label="监测点">
+            </div>
+            <div class="row">
+              <span class="row-icon bg-violet"><i data-icon="user"></i></span>
+              <div class="row-main"><div class="row-title">负责人</div></div>
+              <input class="inline-input" value="陈工" aria-label="负责人">
+            </div>
+            <div class="row">
+              <span class="row-icon bg-amber"><i data-icon="cpu"></i></span>
+              <div class="row-main"><div class="row-title">硬件版本</div></div>
+              <input class="inline-input" value="v2.3 · 固件 1.7" aria-label="硬件版本">
+            </div>
+          </div>
+
+          <div class="section-label"><span>通信默认值</span></div>
+          <div class="group">
+            <a class="row" href="03-connect.html">
+              <span class="row-icon bg-blue"><i data-icon="link"></i></span>
+              <div class="row-main"><div class="row-title">链路与 UUID</div></div>
+              <span class="row-value">经典 SPP</span>
+              <i data-icon="chevron-right" class="chev"></i>
+            </a>
+            <button class="row" type="button" data-picker="inputMode">
+              <span class="row-icon bg-blue"><i data-icon="hash"></i></span>
+              <div class="row-main"><div class="row-title">默认输入模式</div></div>
+              <span class="row-value">HEX</span><i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <button class="row" type="button" data-picker="encoding">
+              <span class="row-icon bg-teal"><i data-icon="eye"></i></span>
+              <div class="row-main"><div class="row-title">接收显示编码</div></div>
+              <span class="row-value">自动 · HEX + 文本</span><i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <button class="row" type="button" data-picker="ending">
+              <span class="row-icon bg-gray"><i data-icon="list"></i></span>
+              <div class="row-main"><div class="row-title">默认换行符（文本）</div></div>
+              <span class="row-value mono" id="valEnding">\r\n</span><i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <button class="row" type="button" data-picker="protocol">
+              <span class="row-icon bg-amber"><i data-icon="cpu"></i></span>
+              <div class="row-main"><div class="row-title">协议模式</div></div>
+              <span class="row-value" id="valProtocol">Modbus RTU 主站</span><i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <button class="row" type="button" data-picker="frameEnd">
+              <span class="row-icon bg-teal"><i data-icon="filter"></i></span>
+              <div class="row-main"><div class="row-title">帧结束判定</div></div>
+              <span class="row-value" id="valFrameEnd">静默 60 ms</span><i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <div class="row">
+              <span class="row-icon bg-teal"><i data-icon="refresh"></i></span>
+              <div class="row-main"><div class="row-title">断线自动重连</div><div class="row-sub">不自动重发指令</div></div>
+              <button class="switch" type="button" role="switch" aria-checked="true" aria-label="断线自动重连"></button>
+            </div>
+          </div>
+
+          <div class="section-label"><span>快捷命令与安全</span></div>
+          <div class="group">
+            <a class="row" href="05-commands.html">
+              <span class="row-icon bg-blue"><i data-icon="zap"></i></span>
+              <div class="row-main"><div class="row-title">快捷命令组</div></div>
+              <span class="row-value">5 条</span><i data-icon="chevron-right" class="chev"></i>
+            </a>
+            <div class="row">
+              <span class="row-icon bg-teal"><i data-icon="eye"></i></span>
+              <div class="row-main"><div class="row-title">发送前预览</div></div>
+              <button class="switch" type="button" role="switch" aria-checked="true" aria-label="发送前预览"></button>
+            </div>
+            <div class="row">
+              <span class="row-icon bg-red"><i data-icon="shield"></i></span>
+              <div class="row-main"><div class="row-title">高风险二次确认</div><div class="row-sub">每次按住确认，不可加入自动任务</div></div>
+              <span class="tiny text-red" style="font-weight:650;display:inline-flex;align-items:center;gap:3px"><i data-icon="lock" class="ic ic-12"></i>始终开启</span>
+            </div>
+          </div>
+
+          <div class="section-label"><span>最近会话</span></div>
+          <div class="group">
+            <a class="row" href="10-session-detail.html">
+              <span class="row-icon bg-teal"><i data-icon="history"></i></span>
+              <div class="row-main"><div class="row-title">S-20261229-004 · 00:12–00:27</div><div class="row-sub">126 帧 · 操作人 陈工 · 取水口 2#</div></div>
+              <span class="badge green"><span class="dot pulse"></span>进行中</span>
+              <i data-icon="chevron-right" class="chev"></i>
+            </a>
+            <div class="row">
+              <span class="row-icon bg-blue"><i data-icon="gauge"></i></span>
+              <div class="row-main"><div class="row-title">最近成功指令</div><div class="row-sub">读取浊度 · 00:14:03.102 · CRC16 通过</div></div>
+              <span class="row-value mono" style="font-size:11.5px">01 04 00 00 00 02 71 CB</span>
+            </div>
+          </div>
+
+          <div class="section-label"><span>危险操作</span></div>
+          <div class="group">
+            <button class="row" type="button" data-open-sheet="delete-dialog">
+              <span class="row-icon bg-red"><i data-icon="trash"></i></span>
+              <div class="row-main"><div class="row-title text-red">删除设备档案</div></div>
+              <i data-icon="chevron-right" class="chev"></i>
+            </button>
+          </div>
+
+        </div>
+      </main>
+
+      <!-- 通用选择弹层 -->
+      <div class="sheet-layer" id="picker-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="选择设置值">
+          <div class="grabber"></div>
+          <div class="sheet-head"><div class="sh-main"><div class="sheet-title" id="pickerTitle">选择</div><div class="sheet-desc" id="pickerDesc"></div></div><button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button></div>
+          <div class="sheet-body" id="pickerBody"></div>
+        </div>
+      </div>
+
+      <!-- 删除确认 -->
+      <div class="sheet-layer dialog" id="delete-dialog" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="alertdialog" aria-modal="true" aria-label="删除设备档案">
+          <div class="dialog-ic bg-red"><i data-icon="trash"></i></div>
+          <div class="dialog-title">删除「采样泵控制器」档案？</div>
+          <div class="dialog-desc">将移除设备档案与快捷命令组。<b>历史会话日志会保留</b>。</div>
+          <div class="dialog-actions"><button class="btn btn-secondary" type="button" data-close-sheet>取消</button><button class="btn btn-danger" type="button" id="delProfileBtn">删除档案</button></div>
+        </div>
+      </div>
+
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/proto.js"></script>
+<script>
+(function(){
+  var $=function(id){ return document.getElementById(id); };
+  var PICKERS = {
+    inputMode: { title:'默认输入模式', desc:'新会话的默认输入模式', options:[
+      { v:'hex', label:'HEX', desc:'十六进制字节' },
+      { v:'text', label:'文本', desc:'按字符编码与行结束符发送' }
+    ]},
+    encoding: { title:'接收显示编码', desc:'RX 日志的主显示方式', options:[
+      { v:'auto', label:'自动 · HEX + 文本', desc:'HEX 为主，附文本解码' },
+      { v:'hex', label:'仅 HEX', desc:'仅原始十六进制' },
+      { v:'utf8', label:'UTF-8', desc:'按 UTF-8 解码' },
+      { v:'ascii', label:'ASCII', desc:'按 ASCII 解码' },
+      { v:'gbk', label:'GBK', desc:'按 GBK 解码' }
+    ]},
+    ending: { title:'默认换行符', desc:'仅文本输入模式生效', options:[
+      { v:'none', label:'无', desc:'不追加行结束符' },
+      { v:'lf', label:'\\n', desc:'LF（0x0A）' },
+      { v:'crlf', label:'\\r\\n', desc:'CRLF（0x0D 0x0A）' },
+      { v:'cr', label:'\\r', desc:'CR（0x0D）' }
+    ]},
+    protocol: { title:'协议模式', desc:'新会话的默认收发方式', options:[
+      { v:'passthrough', label:'原始字节透传', desc:'不改写任何字节' },
+      { v:'checksum', label:'校验帧', desc:'追加 CRC16 / CRC8 / XOR / 累加和' },
+      { v:'modbus', label:'Modbus RTU 主站', desc:'03 / 04 / 06 / 10 请求与解析' }
+    ]},
+    frameEnd: { title:'帧结束判定', desc:'顺序任务与等待响应用', options:[
+      { v:'静默 60 ms', label:'静默 60 ms（推荐）', desc:'最后 1 字节后静默 60 ms' },
+      { v:'行尾换行', label:'行尾换行', desc:'收到 \\n 或 \\r\\n 结束' },
+      { v:'固定长度', label:'固定长度', desc:'收满固定长度结束' },
+      { v:'CRC / 帧头匹配', label:'CRC / 帧头匹配', desc:'按帧头、长度与 CRC 判定' }
+    ]}
+  };
+  var currentPicker=null;
+
+  function openPicker(key){
+    var p=PICKERS[key]; if(!p) return; currentPicker=key;
+    $('pickerTitle').textContent=p.title; $('pickerDesc').textContent=p.desc;
+    var target=document.querySelector('[data-picker="'+key+'"] .row-value');
+    var cur=target ? target.textContent.trim() : '';
+    var html='';
+    p.options.forEach(function(o){
+      var sel = (o.label === cur) || (key==='inputMode' && cur.toUpperCase()===o.label.toUpperCase()) || (key==='frameEnd' && cur==='静默 60 ms' && o.v==='静默 60 ms');
+      html += '<button class="opt-row'+(sel?' sel':'')+'" type="button" data-pick="'+o.v+'"><span class="or-main"><span class="or-t">'+o.label+'</span><span class="or-s" style="display:block">'+o.desc+'</span></span><span class="radio"><i data-icon="check"></i></span></button>';
+    });
+    $('pickerBody').innerHTML=html; hydrateIcons($('pickerBody'));
+    $('pickerBody').querySelectorAll('[data-pick]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var pick=b.getAttribute('data-pick'), chosen=null; p.options.forEach(function(o){ if(o.v===pick) chosen=o; });
+        if(chosen && target) target.textContent=chosen.label;
+        closeSheet($('picker-sheet'));
+        toast(p.title + '：' + (chosen ? chosen.label : pick));
+      });
+    });
+    openSheet('picker-sheet');
+  }
+  document.querySelectorAll('[data-picker]').forEach(function(b){ b.addEventListener('click', function(){ openPicker(b.getAttribute('data-picker')); }); });
+
+  $('favBtn').addEventListener('click', function(){
+    var svg=$('favBtn').querySelector('svg'); svg.classList.toggle('star-on');
+    toast(svg.classList.contains('star-on') ? '已收藏' : '已取消收藏');
+  });
+  $('saveProfileBtn').addEventListener('click', function(){
+    var n=$('pName').value.trim()||'未命名设备';
+    $('headName').textContent=n;
+    document.querySelectorAll('input.inline-input').forEach(function(inp){ inp.blur(); });
+    toast('已保存');
+  });
+  $('delProfileBtn').addEventListener('click', function(){
+    closeSheet($('delete-dialog'));
+    toast('档案已删除');
+  });
+
+  if(QS.get('picker')) openPicker(QS.get('picker'));
+  else if(QS.get('sheet') && $(QS.get('sheet'))) openSheet(QS.get('sheet'));
+})();
+</script>
+</body>
+</html>

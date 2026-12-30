@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>自动任务 · 清流串口原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/proto.css">
+</head>
+<body data-page="tasks">
+<div class="stage">
+  <div class="bezel">
+    <div class="phone">
+      <div class="statusbar"><span class="time">00:18</span><span class="punch"></span><span class="sysicons"><i data-icon="signal" class="ic"></i><span class="batt"></span></span></div>
+
+      <main class="app no-scroll">
+        <div class="topbar">
+          <a class="iconbtn" href="04-terminal.html" aria-label="返回终端"><i data-icon="chevron-left"></i></a>
+          <div class="tb-title"><h1>自动任务</h1><div class="sub">采样泵控制器</div></div>
+          <div class="tb-side"><a class="iconbtn ghost" href="05-commands.html" aria-label="快捷命令"><i data-icon="zap"></i></a></div>
+        </div>
+
+        <div class="scroll-body">
+          <div class="page">
+            <!-- 运行状态卡片 -->
+            <div class="run-card" id="runCard" aria-live="polite">
+              <div id="runIdle">
+                <div class="run-idle">
+                  <div class="ri"><i data-icon="repeat" class="ic-22"></i></div>
+                  <div class="flex-1 min-w-0">
+                    <div class="rt">当前未运行</div>
+                  </div>
+                </div>
+              </div>
+              <div id="runActive" class="hide">
+                <div class="run-head"><span class="dot" style="background:var(--red)"></span><span id="runStateLabel">正在运行 · 循环发送</span><span class="spacer"></span><span class="tiny text-red mono" id="runModeBadge" style="font-weight:600">循环</span></div>
+                <div class="run-title" id="runTitle">读取浊度</div>
+                <div class="run-sub mono" id="runSub">采样泵控制器 · 01 04 00 00 00 02 71 CB</div>
+                <div class="run-stats">
+                  <div class="run-stat"><div class="n" id="stat1n">124 / 500</div><div class="l" id="stat1l">已发送</div></div>
+                  <div class="run-stat"><div class="n" id="stat2n">42 ms</div><div class="l" id="stat2l">最近响应</div></div>
+                  <div class="run-stat"><div class="n" id="stat3n">0.4 s</div><div class="l" id="stat3l">下次发送</div></div>
+                </div>
+                <div class="progress red mt-12"><i id="runProgress" style="width:24.8%"></i></div>
+                <div class="tiny dim mt-6" id="runFoot"></div>
+              </div>
+            </div>
+
+            <div class="seg mt-12" data-toggle-group id="taskTabs">
+              <button type="button" class="active" data-value="loop" aria-pressed="true"><i data-icon="repeat"></i>循环发送</button>
+              <button type="button" data-value="sequence" aria-pressed="false"><i data-icon="list"></i>顺序任务</button>
+            </div>
+
+            <!-- 循环发送 -->
+            <div id="panelLoop" class="mt-12">
+              <div class="section-label" style="margin-top:4px"><span>循环设置</span></div>
+              <div class="group">
+                <button class="row" type="button" data-open-sheet="loop-cmd-sheet">
+                  <span class="row-icon bg-blue"><i data-icon="zap"></i></span>
+                  <div class="row-main"><div class="row-title">发送指令</div></div>
+                  <span class="row-value" id="loopCmdName">读取浊度</span>
+                  <i data-icon="chevron-right" class="chev"></i>
+                </button>
+                <div class="row" style="display:block;padding-top:10px;padding-bottom:11px">
+                  <div class="flex items-center gap-12">
+                    <span class="row-icon bg-gray"><i data-icon="hash"></i></span>
+                    <div class="row-main"><div class="row-title">实际发送字节</div></div>
+                  </div>
+                  <div class="cmd-frames" style="background:#fff;margin-top:8px"><div class="frame-bar" id="loopFrame"><span class="byte">01</span><span class="byte">04</span><span class="byte">00</span><span class="byte">00</span><span class="byte">00</span><span class="byte">02</span><span class="byte crc">71</span><span class="byte crc">CB</span></div></div>
+                </div>
+                <div class="row">
+                  <span class="row-icon bg-violet"><i data-icon="timer"></i></span>
+                  <div class="row-main"><div class="row-title">发送间隔</div></div>
+                  <input class="inline-input mono" id="intervalInput" type="number" min="50" step="50" value="1000" inputmode="numeric" aria-label="发送间隔毫秒" style="max-width:64px">
+                  <span class="tiny dim">ms</span>
+                </div>
+                <div class="row">
+                  <span class="row-icon bg-blue"><i data-icon="repeat"></i></span>
+                  <div class="row-main"><div class="row-title">重复次数</div><div class="row-sub">0 = 无限循环</div></div>
+                  <input class="inline-input mono" id="limitInput" type="number" min="0" max="99999" value="500" inputmode="numeric" aria-label="重复次数" style="max-width:64px">
+                  <span class="tiny dim">次</span>
+                </div>
+              </div>
+
+              <div class="section-label"><span>响应与失败处理</span></div>
+              <div class="group">
+                <div class="row">
+                  <span class="row-icon bg-teal"><i data-icon="activity"></i></span>
+                  <div class="row-main"><div class="row-title">发送后等待响应</div></div>
+                  <button class="switch" type="button" role="switch" aria-checked="true" id="waitRespSwitch" aria-label="发送后等待响应"></button>
+                </div>
+                <div class="row" id="waitRow">
+                  <span class="row-icon bg-amber"><i data-icon="clock"></i></span>
+                  <div class="row-main"><div class="row-title">响应超时</div></div>
+                  <input class="inline-input mono" id="respTimeout" type="number" min="50" step="50" value="300" inputmode="numeric" aria-label="响应超时毫秒" style="max-width:64px">
+                  <span class="tiny dim">ms</span>
+                </div>
+                <div class="row">
+                  <span class="row-icon bg-amber"><i data-icon="refresh"></i></span>
+                  <div class="row-main"><div class="row-title">最大重试次数</div></div>
+                  <input class="inline-input mono" id="retryInput" type="number" min="0" max="10" value="2" inputmode="numeric" aria-label="最大重试次数" style="max-width:56px">
+                  <span class="tiny dim">次</span>
+                </div>
+                <button class="row" type="button" data-open-sheet="end-rule-sheet">
+                  <span class="row-icon bg-blue"><i data-icon="filter"></i></span>
+                  <div class="row-main"><div class="row-title">帧结束判定</div></div>
+                  <span class="row-value" id="endRuleText">静默 60 ms</span>
+                  <i data-icon="chevron-right" class="chev"></i>
+                </button>
+                <div class="row">
+                  <span class="row-icon bg-red"><i data-icon="alert"></i></span>
+                  <div class="row-main"><div class="row-title">连续失败后暂停</div><div class="row-sub">0 = 不暂停</div></div>
+                  <input class="inline-input mono" id="failPause" type="number" min="0" max="99" value="3" inputmode="numeric" aria-label="连续失败后暂停次数" style="max-width:56px">
+                  <span class="tiny dim">次</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 顺序任务 -->
+            <div id="panelSequence" class="mt-12 hide">
+              <div class="section-label" style="margin-top:4px"><span>执行步骤</span><span class="link" id="seqSummary">4 步 · 预计约 3.4 秒/轮</span></div>
+              <div class="group" id="stepList">
+                <div class="step" data-duration="800">
+                  <div class="step-no">1</div>
+                  <div class="step-main">
+                    <div class="step-t">启动采样泵</div>
+                    <div class="step-s"><span class="badge blue">发送后等待响应</span><span class="badge">超时 800 ms</span><span class="badge">重试 1 次</span></div>
+                    <div class="tiny dim mono mt-4" style="font-size:10.8px">01 06 00 0A 00 01 68 08</div>
+                  </div>
+                  <button class="cmd-more" type="button" data-step-menu aria-label="步骤操作"><i data-icon="more-vertical"></i></button>
+                </div>
+                <div class="step" data-duration="300">
+                  <div class="step-no">2</div>
+                  <div class="step-main">
+                    <div class="step-t">读取浊度</div>
+                    <div class="step-s"><span class="badge blue">发送后等待响应</span><span class="badge">超时 300 ms</span><span class="badge">重试 2 次</span></div>
+                    <div class="tiny dim mono mt-4" style="font-size:10.8px">01 04 00 00 00 02 71 CB</div>
+                  </div>
+                  <button class="cmd-more" type="button" data-step-menu aria-label="步骤操作"><i data-icon="more-vertical"></i></button>
+                </div>
+                <div class="step delay" data-duration="1500">
+                  <div class="step-no">3</div>
+                  <div class="step-main">
+                    <div class="step-t">固定延时 1500 ms</div>
+                    <div class="step-s"><span class="badge">不发送，仅等待</span></div>
+                  </div>
+                  <button class="cmd-more" type="button" data-step-menu aria-label="步骤操作"><i data-icon="more-vertical"></i></button>
+                </div>
+                <div class="step" data-duration="800">
+                  <div class="step-no">4</div>
+                  <div class="step-main">
+                    <div class="step-t">停止采样泵</div>
+                    <div class="step-s"><span class="badge blue">发送后等待 ACK</span><span class="badge">超时 800 ms</span><span class="badge">重试 1 次</span></div>
+                    <div class="tiny dim mono mt-4" style="font-size:10.8px">01 06 00 0A 00 00 A9 C8</div>
+                  </div>
+                  <button class="cmd-more" type="button" data-step-menu aria-label="步骤操作"><i data-icon="more-vertical"></i></button>
+                </div>
+              </div>
+              <button class="add-card" type="button" data-open-sheet="add-step-sheet" style="height:44px"><i data-icon="plus"></i>添加步骤</button>
+
+              <div class="group mt-10">
+                <div class="row">
+                  <span class="row-icon bg-violet"><i data-icon="repeat"></i></span>
+                  <div class="row-main"><div class="row-title">整组循环</div></div>
+                  <button class="switch" type="button" role="switch" aria-checked="false" id="seqLoopSwitch" aria-label="整组循环"></button>
+                </div>
+                <div class="row">
+                  <span class="row-icon bg-gray"><i data-icon="clock"></i></span>
+                  <div class="row-main"><div class="row-title">轮间间隔</div></div>
+                  <input class="inline-input mono" id="roundGap" type="number" min="0" step="100" value="2000" inputmode="numeric" aria-label="轮间间隔毫秒" style="max-width:64px">
+                  <span class="tiny dim">ms</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="notice amber mt-12"><i data-icon="shield"></i><div>高风险指令<b>不可加入自动任务</b>；断线即停，重连不续跑。</div></div>
+          </div>
+        </div>
+
+        <div class="bottom-bar">
+          <button class="btn btn-primary btn-block btn-lg" type="button" id="taskActionBtn"><i data-icon="play"></i><span>开始循环发送</span></button>
+        </div>
+      </main>
+
+      <!-- 选择循环指令 -->
+      <div class="sheet-layer" id="loop-cmd-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="选择循环发送指令">
+          <div class="grabber"></div>
+          <div class="sheet-head"><div class="sh-main"><div class="sheet-title">循环发送指令</div><div class="sheet-desc">仅普通指令可选</div></div><button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button></div>
+          <div class="sheet-body">
+            <button class="opt-row sel" type="button" data-loop-cmd data-name="读取浊度" data-hex="01 04 00 00 00 02 71 CB">
+              <span class="or-ic bg-blue"><i data-icon="gauge"></i></span><span class="or-main"><span class="or-t">读取浊度</span><span class="or-s" style="display:block">01 04 00 00 00 02 71 CB</span></span><span class="radio"><i data-icon="check"></i></span>
+            </button>
+            <button class="opt-row" type="button" data-loop-cmd data-name="启动采样泵" data-hex="01 06 00 0A 00 01 68 08">
+              <span class="or-ic bg-blue"><i data-icon="play"></i></span><span class="or-main"><span class="or-t">启动采样泵</span><span class="or-s" style="display:block">01 06 00 0A 00 01 68 08</span></span><span class="radio"><i data-icon="check"></i></span>
+            </button>
+            <button class="opt-row" type="button" data-loop-cmd data-name="停止采样泵" data-hex="01 06 00 0A 00 00 A9 C8">
+              <span class="or-ic bg-gray"><i data-icon="stop"></i></span><span class="or-main"><span class="or-t">停止采样泵</span><span class="or-s" style="display:block">01 06 00 0A 00 00 A9 C8</span></span><span class="radio"><i data-icon="check"></i></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 帧结束判定 -->
+      <div class="sheet-layer" id="end-rule-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="帧结束判定">
+          <div class="grabber"></div>
+          <div class="sheet-head"><div class="sh-main"><div class="sheet-title">帧结束判定</div></div><button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button></div>
+          <div class="sheet-body">
+            <button class="opt-row sel" type="button" data-rule="静默 60 ms"><span class="or-main"><span class="or-t">静默 60 ms</span><span class="or-s" style="display:block">最后 1 字节后静默 60 ms</span></span><span class="radio"><i data-icon="check"></i></span></button>
+            <button class="opt-row" type="button" data-rule="行尾换行"><span class="or-main"><span class="or-t">行尾换行</span><span class="or-s" style="display:block">收到 \n 或 \r\n 结束</span></span><span class="radio"><i data-icon="check"></i></span></button>
+            <button class="opt-row" type="button" data-rule="固定长度"><span class="or-main"><span class="or-t">固定长度</span><span class="or-s" style="display:block">收满固定长度结束</span></span><span class="radio"><i data-icon="check"></i></span></button>
+            <button class="opt-row" type="button" data-rule="CRC / 帧头匹配"><span class="or-main"><span class="or-t">CRC / 帧头匹配</span><span class="or-s" style="display:block">按帧头、长度与 CRC 判定</span></span><span class="radio"><i data-icon="check"></i></span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 添加步骤 -->
+      <div class="sheet-layer" id="add-step-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="添加步骤">
+          <div class="grabber"></div>
+          <div class="sheet-head"><div class="sh-main"><div class="sheet-title">添加步骤</div></div><button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button></div>
+          <div class="sheet-body">
+            <button class="opt-row" type="button" data-add-step data-label="启动采样泵" data-hex="01 06 00 0A 00 01 68 08" data-kind="cmd" data-badge="发送后等待响应" data-timeout="800"><span class="or-ic bg-blue"><i data-icon="play"></i></span><span class="or-main"><span class="or-t">启动采样泵</span><span class="or-s" style="display:block">超时 800 ms</span></span><i data-icon="plus" class="small-chev"></i></button>
+            <button class="opt-row" type="button" data-add-step data-label="读取浊度" data-hex="01 04 00 00 00 02 71 CB" data-kind="cmd" data-badge="发送后等待响应" data-timeout="300"><span class="or-ic bg-blue"><i data-icon="gauge"></i></span><span class="or-main"><span class="or-t">读取浊度</span><span class="or-s" style="display:block">超时 300 ms</span></span><i data-icon="plus" class="small-chev"></i></button>
+            <button class="opt-row" type="button" data-add-step data-label="停止采样泵" data-hex="01 06 00 0A 00 00 A9 C8" data-kind="cmd" data-badge="发送后等待 ACK" data-timeout="800"><span class="or-ic bg-gray"><i data-icon="stop"></i></span><span class="or-main"><span class="or-t">停止采样泵</span><span class="or-s" style="display:block">超时 800 ms</span></span><i data-icon="plus" class="small-chev"></i></button>
+            <button class="opt-row" type="button" data-add-step data-label="固定延时 500 ms" data-kind="delay" data-duration="500"><span class="or-ic bg-violet"><i data-icon="clock"></i></span><span class="or-main"><span class="or-t">固定延时 500 ms</span><span class="or-s" style="display:block">仅等待</span></span><i data-icon="plus" class="small-chev"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/proto.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var tab = QS.get('tab') === 'sequence' ? 'sequence' : 'loop';
+  var running = QS.get('state') === 'running';
+  var sent = running && tab === 'loop' ? 124 : 0;
+  var timer = null;
+  var loopCmd = { name:'读取浊度', hex:'01 04 00 00 00 02 71 CB' };
+  var END_LABEL = { '静默 60 ms':'静默 60 ms', '行尾换行':'行尾换行', '固定长度':'固定长度', 'CRC / 帧头匹配':'CRC·帧头' };
+
+  function bytesOf(hex){ return hex.replace(/[^0-9a-fA-F]/g,'').match(/.{2}/g) || []; }
+  function frameHtml(hex){ var bs=bytesOf(hex), n=bs.length, out=''; bs.forEach(function(b,i){ out += '<span class="byte' + (i>=n-2?' crc':'') + '">' + b + '</span>'; }); return out; }
+  function getLimit(){ var v = parseInt($('limitInput').value, 10); return isNaN(v) || v < 0 ? 0 : v; }
+
+  function renderTabs(){
+    $('panelLoop').classList.toggle('hide', tab !== 'loop');
+    $('panelSequence').classList.toggle('hide', tab !== 'sequence');
+    $('taskTabs').querySelectorAll('button').forEach(function(b){ var on=b.getAttribute('data-value')===tab; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  }
+  function renderRun(){
+    $('runIdle').classList.toggle('hide', running);
+    $('runActive').classList.toggle('hide', !running);
+    $('runCard').classList.toggle('running', running);
+    var btn = $('taskActionBtn');
+    if (running) {
+      btn.className = 'btn btn-danger btn-block btn-lg';
+      btn.innerHTML = '<i data-icon="stop"></i><span>停止任务</span>';
+    } else {
+      btn.className = 'btn btn-primary btn-block btn-lg';
+      btn.innerHTML = '<i data-icon="play"></i><span>' + (tab === 'loop' ? '开始循环发送' : '开始顺序任务') + '</span>';
+    }
+    hydrateIcons(btn);
+    if (!running) return;
+    if (tab === 'loop') {
+      var limit = getLimit();
+      $('runStateLabel').textContent = '正在运行 · 循环发送';
+      $('runModeBadge').textContent = '循环';
+      $('runTitle').textContent = loopCmd.name;
+      $('runSub').textContent = '采样泵控制器 · ' + loopCmd.hex;
+      $('stat1n').textContent = limit === 0 ? sent + ' / ∞' : sent + ' / ' + limit;
+      $('stat1l').textContent = '已发送';
+      $('stat2n').textContent = '42 ms'; $('stat2l').textContent = '最近响应';
+      $('stat3n').textContent = '0.4 s'; $('stat3l').textContent = '下次发送';
+      $('runProgress').style.width = (limit === 0 ? 100 : Math.min(100, sent / limit * 100)) + '%';
+      $('runFoot').textContent = limit === 0 ? '无限循环 · 手动停止' : '';
+    } else {
+      $('runStateLabel').textContent = '正在运行 · 顺序任务';
+      $('runModeBadge').textContent = '顺序';
+      $('runTitle').textContent = '读取浊度（步骤 2 / 4）';
+      $('runSub').textContent = '启动采样泵 → 读取浊度 → 延时 1.5 s → 停止采样泵';
+      $('stat1n').textContent = '2 / 4'; $('stat1l').textContent = '当前步骤';
+      $('stat2n').textContent = '2.1 s'; $('stat2l').textContent = '本轮已用';
+      $('stat3n').textContent = '0 次'; $('stat3l').textContent = '重试次数';
+      $('runProgress').style.width = '50%';
+      $('runFoot').textContent = '等待浊度响应';
+    }
+  }
+  function startTimer(){
+    clearInterval(timer);
+    if (tab === 'loop') {
+      timer = setInterval(function(){
+        if (!running) return;
+        var limit = getLimit();
+        sent += 1;
+        if (limit > 0 && sent >= limit) {
+          clearInterval(timer); running = false; renderRun();
+          toast('循环任务已完成 ' + limit + ' 次');
+          return;
+        }
+        renderRun();
+      }, 1000);
+    }
+  }
+  function startRun(){
+    running = true;
+    if (tab === 'loop') { sent = 0; startTimer(); }
+    renderRun();
+    toast(tab === 'loop' ? '已开始循环发送' : '已开始顺序任务');
+  }
+  function stopRun(manual){
+    if (!running) return;
+    running = false; clearInterval(timer);
+    renderRun();
+    if (manual) toast(tab === 'loop' ? ('已停止 · 共发送 ' + sent + ' 次') : '顺序任务已停止');
+  }
+  $('taskActionBtn').addEventListener('click', function(){ if (running) stopRun(true); else startRun(); });
+  $('taskTabs').addEventListener('groupchange', function(e){
+    var next = e.detail.value;
+    if (next === tab) return;
+    if (running) { running = false; clearInterval(timer); }
+    tab = next;
+    renderTabs(); renderRun();
+  });
+
+  // loop command picker
+  document.querySelectorAll('[data-loop-cmd]').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('[data-loop-cmd]').forEach(function(x){ x.classList.toggle('sel', x === b); });
+      loopCmd.name = b.getAttribute('data-name'); loopCmd.hex = b.getAttribute('data-hex');
+      $('loopCmdName').textContent = loopCmd.name;
+      $('loopFrame').innerHTML = frameHtml(loopCmd.hex);
+      closeSheet($('loop-cmd-sheet'));
+      if (running && tab === 'loop') renderRun();
+      toast('循环发送指令已切换为「' + loopCmd.name + '」');
+    });
+  });
+  $('limitInput').addEventListener('input', function(){ if (running && tab === 'loop') renderRun(); });
+  $('waitRespSwitch').addEventListener('switchchange', function(e){
+    var on = e.detail.checked;
+    ['respTimeout','retryInput','failPause'].forEach(function(id){ $(id).disabled = !on; });
+    var row = $('waitRow'); row.style.opacity = on ? '1' : '.5';
+    toast(on ? '发送后等待完整响应再发下一条' : '不等待响应，按固定间隔连续发送');
+  });
+
+  // frame end rule
+  document.querySelectorAll('[data-rule]').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('[data-rule]').forEach(function(x){ x.classList.toggle('sel', x === b); });
+      var v = b.getAttribute('data-rule');
+      $('endRuleText').textContent = END_LABEL[v] || v;
+      closeSheet($('end-rule-sheet'));
+      toast('帧结束判定：' + v);
+    });
+  });
+
+  // add steps
+  function refreshSeqSummary(){
+    var steps = $('stepList').querySelectorAll('.step'); var sum = 0;
+    steps.forEach(function(s){ sum += parseInt(s.getAttribute('data-duration') || '0', 10); });
+    $('seqSummary').textContent = steps.length + ' 步 · 预计约 ' + (sum / 1000).toFixed(1).replace(/\.0$/, '') + ' 秒/轮';
+  }
+  function renumber(){ $('stepList').querySelectorAll('.step').forEach(function(s, i){ s.querySelector('.step-no').textContent = i + 1; }); }
+  document.querySelectorAll('[data-add-step]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var label = b.getAttribute('data-label'), kind = b.getAttribute('data-kind');
+      var step = document.createElement('div');
+      if (kind === 'delay') {
+        step.className = 'step delay'; step.setAttribute('data-duration', b.getAttribute('data-duration'));
+        step.innerHTML = '<div class="step-no"></div><div class="step-main"><div class="step-t"></div><div class="step-s"><span class="badge">不发送，仅等待</span></div></div><button class="cmd-more" type="button" data-step-menu aria-label="步骤操作"><i data-icon="more-vertical"></i></button>';
+        step.querySelector('.step-t').textContent = label;
+      } else {
+        var timeout = b.getAttribute('data-timeout'), hex = b.getAttribute('data-hex');
+        step.className = 'step'; step.setAttribute('data-duration', timeout);
+        step.innerHTML = '<div class="step-no"></div><div class="step-main"><div class="step-t"></div><div class="step-s"><span class="badge blue"></span><span class="badge"></span><span class="badge">重试 2 次</span></div><div class="tiny dim mono mt-4" style="font-size:10.8px"></div></div><button class="cmd-more" type="button" data-step-menu aria-label="步骤操作"><i data-icon="more-vertical"></i></button>';
+        step.querySelector('.step-t').textContent = label;
+        var badges = step.querySelectorAll('.step-s .badge');
+        badges[0].textContent = b.getAttribute('data-badge'); badges[1].textContent = '超时 ' + timeout + ' ms';
+        step.querySelector('.tiny.mono').textContent = hex;
+      }
+      $('stepList').appendChild(step); renumber(); refreshSeqSummary(); hydrateIcons(step);
+      closeSheet($('add-step-sheet'));
+      toast('已添加步骤：' + label);
+    });
+  });
+  // step menu (demo)
+  $('stepList').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-step-menu]');
+    if (btn) toast('步骤菜单：上移 / 下移 / 编辑 / 删除');
+  });
+
+  // init
+  renderTabs(); refreshSeqSummary();
+  if (running) {
+    if (tab === 'loop') startTimer();
+    $('runActive').classList.remove('hide');
+  }
+  renderRun();
+  if (QS.get('sheet') && $(QS.get('sheet'))) openSheet(QS.get('sheet'));
+})();
+</script>
+</body>
+</html>

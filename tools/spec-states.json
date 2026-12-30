@@ -1,0 +1,236 @@
+[
+  {
+    "name": "01-home-disconnected",
+    "url": "http://127.0.0.1:8765/prototype/pages/01-home.html?state=disconnected",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "02-scan-empty",
+    "url": "http://127.0.0.1:8765/prototype/pages/02-scan.html?state=empty",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "02-scan-off",
+    "url": "http://127.0.0.1:8765/prototype/pages/02-scan.html?state=bt-off",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "02-scan-denied",
+    "url": "http://127.0.0.1:8765/prototype/pages/02-scan.html?state=denied",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "02-scan-filter",
+    "url": "http://127.0.0.1:8765/prototype/pages/02-scan.html",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55,
+    "js": "document.querySelector('[data-open-sheet=\"filter-sheet\"]').click()"
+  },
+  {
+    "name": "03-connect-pair",
+    "url": "http://127.0.0.1:8765/prototype/pages/03-connect.html?pair=1",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "03-connect-connecting",
+    "url": "http://127.0.0.1:8765/prototype/pages/03-connect.html?state=connecting",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.8
+  },
+  {
+    "name": "04-terminal-preview",
+    "url": "http://127.0.0.1:8765/prototype/pages/04-terminal.html?sheet=preview",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "04-terminal-high-risk",
+    "url": "http://127.0.0.1:8765/prototype/pages/04-terminal.html?sheet=high-risk",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "04-terminal-estop",
+    "url": "http://127.0.0.1:8765/prototype/pages/04-terminal.html?sheet=estop-sheet",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "04-terminal-send-settings",
+    "url": "http://127.0.0.1:8765/prototype/pages/04-terminal.html?sheet=send-settings-sheet",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "04-terminal-send-settings-bottom",
+    "url": "http://127.0.0.1:8765/prototype/pages/04-terminal.html?sheet=send-settings-sheet",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55,
+    "js": "document.querySelector('#send-settings-sheet .sheet').scrollTop = 9999"
+  },
+  {
+    "name": "04-terminal-history",
+    "url": "http://127.0.0.1:8765/prototype/pages/04-terminal.html?sheet=history-sheet",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "04-terminal-session",
+    "url": "http://127.0.0.1:8765/prototype/pages/04-terminal.html?sheet=session-sheet",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "04-terminal-more",
+    "url": "http://127.0.0.1:8765/prototype/pages/04-terminal.html?sheet=more-sheet",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "04-terminal-clear",
+    "url": "http://127.0.0.1:8765/prototype/pages/04-terminal.html?sheet=clear-dialog",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "04-terminal-disconnected",
+    "url": "http://127.0.0.1:8765/prototype/pages/04-terminal.html?state=disconnected",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "05-commands-preview",
+    "url": "http://127.0.0.1:8765/prototype/pages/05-commands.html?sheet=preview",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "05-commands-high-risk",
+    "url": "http://127.0.0.1:8765/prototype/pages/05-commands.html?sheet=high-risk",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "05-commands-device",
+    "url": "http://127.0.0.1:8765/prototype/pages/05-commands.html?sheet=device-sheet",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "05-commands-io",
+    "url": "http://127.0.0.1:8765/prototype/pages/05-commands.html?sheet=io-sheet",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "05-commands-menu",
+    "url": "http://127.0.0.1:8765/prototype/pages/05-commands.html?sheet=menu-sheet",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "07-tasks-sequence",
+    "url": "http://127.0.0.1:8765/prototype/pages/07-tasks.html?tab=sequence",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "07-tasks-running",
+    "url": "http://127.0.0.1:8765/prototype/pages/07-tasks.html?state=running",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.8
+  },
+  {
+    "name": "08-protocol-modbus",
+    "url": "http://127.0.0.1:8765/prototype/pages/08-protocol-tools.html?tab=modbus",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "10-session-export",
+    "url": "http://127.0.0.1:8765/prototype/pages/10-session-detail.html?sheet=export",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "10-session-info",
+    "url": "http://127.0.0.1:8765/prototype/pages/10-session-detail.html?sheet=session",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "11-profile-picker",
+    "url": "http://127.0.0.1:8765/prototype/pages/11-device-profile.html?picker=protocol",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  },
+  {
+    "name": "12-settings-picker",
+    "url": "http://127.0.0.1:8765/prototype/pages/12-settings.html?picker=crc",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.55
+  }
+]

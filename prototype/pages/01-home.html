@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>设备 · 清流串口原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/proto.css">
+</head>
+<body data-page="home">
+<div class="stage">
+  <div class="bezel">
+    <div class="phone">
+      <div class="statusbar"><span class="time">00:18</span><span class="punch"></span><span class="sysicons"><i data-icon="signal" class="ic"></i><span class="batt"></span></span></div>
+
+      <main class="app">
+        <div class="page">
+          <div class="page-head">
+            <div><div class="h1">设备</div></div>
+            <div class="head-actions">
+              <a class="iconbtn soft" href="02-scan.html" aria-label="扫描附近设备" title="扫描附近设备"><i data-icon="scan"></i></a>
+            </div>
+          </div>
+
+          <!-- 已连接状态卡片 -->
+          <section class="connected-card cc-connected only-connected" aria-label="当前连接">
+            <svg class="flow-art" viewBox="0 0 210 210" fill="none" aria-hidden="true">
+              <circle cx="155" cy="45" r="80" stroke="rgba(120,200,255,.14)" stroke-width="1"/>
+              <circle cx="155" cy="45" r="56" stroke="rgba(120,200,255,.2)" stroke-width="1" stroke-dasharray="3 5"/>
+              <circle cx="155" cy="45" r="32" stroke="rgba(110,235,210,.24)" stroke-width="1"/>
+              <path d="M84 56h25l12-19 15 31 10-12h18" stroke="rgba(130,240,220,.55)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="84" cy="56" r="2.4" fill="#8cf0de"/>
+              <circle cx="164" cy="56" r="2.4" fill="#8cf0de"/>
+            </svg>
+            <svg class="cc-wave" viewBox="0 0 390 62" preserveAspectRatio="none" fill="none" aria-hidden="true">
+              <path d="M0 38 C60 10 110 58 180 34 S300 8 390 30" stroke="rgba(90,220,200,.34)" stroke-width="1.5"/>
+              <path d="M0 48 C70 24 130 64 210 42 S320 20 390 40" stroke="rgba(90,170,255,.25)" stroke-width="1.2"/>
+            </svg>
+            <div class="cc-content">
+              <div class="cc-top">
+                <div class="cc-badges">
+                  <span class="cc-badge live"><span class="dot pulse"></span>已连接</span>
+                </div>
+                <span class="cc-sig"><i data-icon="signal" class="ic ic-14"></i>-58 dBm</span>
+              </div>
+              <div class="cc-name">采样泵控制器</div>
+              <div class="cc-sub">SPP · <span class="mono">98:D3:31:F5:2A:10</span></div>
+              <div class="cc-stats">
+                <div class="cc-stat"><div class="n">00:14:26</div><div class="l">本次会话</div></div>
+                <div class="cc-stat"><div class="n">84 / 42</div><div class="l">RX / TX 帧数</div></div>
+                <div class="cc-stat"><div class="n">1 异常</div><div class="l">协议 / CRC</div></div>
+              </div>
+              <div class="cc-actions">
+                <a class="btn btn-white" href="04-terminal.html"><i data-icon="terminal"></i>进入终端</a>
+                <button class="btn btn-dark-ghost compact" type="button" data-demo-disconnect>断开</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 未连接状态卡片 -->
+          <section class="connected-card cc-off" aria-label="未连接">
+            <div class="cc-off-ic"><i data-icon="bluetooth-off" class="ic-24"></i></div>
+            <div class="t">尚未连接设备</div>
+            <div class="cc-actions">
+              <a class="btn btn-primary" href="02-scan.html"><i data-icon="scan"></i>扫描附近设备</a>
+              <a class="btn btn-secondary" href="03-connect.html"><i data-icon="refresh"></i>上次设备</a>
+            </div>
+          </section>
+
+          <div class="section-label"><span>快捷操作</span></div>
+          <div class="tiles-3">
+            <a class="qtile" href="05-commands.html">
+              <span class="qi bg-blue"><i data-icon="zap"></i></span>
+              <span class="qt">快捷命令</span>
+              <span class="qs">5 条 · 2 条高风险</span>
+            </a>
+            <a class="qtile" href="07-tasks.html">
+              <span class="qi bg-violet"><i data-icon="repeat"></i></span>
+              <span class="qt">自动任务</span>
+              <span class="qs">定时 / 顺序发送</span>
+            </a>
+            <a class="qtile" href="08-protocol-tools.html">
+              <span class="qi bg-amber"><i data-icon="cpu"></i></span>
+              <span class="qt">协议工具</span>
+              <span class="qs">校验 · Modbus</span>
+            </a>
+          </div>
+
+          <div class="section-label"><span>我的设备</span></div>
+          <div class="group">
+            <div class="row">
+              <div class="dev-icon spp"><i data-icon="bluetooth"></i></div>
+              <a class="dev-body" href="11-device-profile.html">
+                <div class="dev-name"><span class="nm">采样泵控制器</span><i data-icon="star-filled" class="ic ic-12 star-on"></i><span class="badge green only-connected">在线</span></div>
+                <div class="dev-meta"><span>SPP</span><span class="sep"></span><span class="mono">98:D3:31:F5:2A:10</span><span class="sep"></span><span>今天 00:12</span></div>
+              </a>
+              <a class="cmd-send only-connected" href="04-terminal.html">进入<i data-icon="chevron-right"></i></a>
+              <a class="cmd-send only-disconnected" href="03-connect.html">连接<i data-icon="chevron-right"></i></a>
+            </div>
+            <div class="row">
+              <div class="dev-icon ble"><i data-icon="ble"></i></div>
+              <a class="dev-body" href="11-device-profile.html">
+                <div class="dev-name"><span class="nm">水质采样器 BLE</span></div>
+                <div class="dev-meta"><span>BLE</span><span class="sep"></span><span class="mono">C4:7F:51:0A:9E:22</span><span class="sep"></span><span>12-28 16:20</span></div>
+              </a>
+              <a class="cmd-send" href="03-connect.html?type=ble">连接<i data-icon="chevron-right"></i></a>
+            </div>
+            <div class="row">
+              <div class="dev-icon ble"><i data-icon="ble"></i></div>
+              <a class="dev-body" href="11-device-profile.html">
+                <div class="dev-name"><span class="nm">实验室校准台</span></div>
+                <div class="dev-meta"><span>BLE</span><span class="sep"></span><span class="mono">A8:1B:6A:3C:70:41</span><span class="sep"></span><span>12-27 09:45</span></div>
+              </a>
+              <a class="cmd-send" href="03-connect.html?type=ble">连接<i data-icon="chevron-right"></i></a>
+            </div>
+            <div class="row">
+              <div class="dev-icon spp"><i data-icon="bluetooth"></i></div>
+              <a class="dev-body" href="11-device-profile.html">
+                <div class="dev-name"><span class="nm">加药控制器</span></div>
+                <div class="dev-meta"><span>SPP</span><span class="sep"></span><span class="mono">00:18:E4:21:7B:0C</span><span class="sep"></span><span>12-28 09:05</span></div>
+              </a>
+              <a class="cmd-send" href="03-connect.html">连接<i data-icon="chevron-right"></i></a>
+            </div>
+          </div>
+
+          <a class="add-card" href="02-scan.html"><i data-icon="scan"></i>扫描设备</a>
+
+        </div>
+      </main>
+
+      <nav class="bottom-tabs" aria-label="主导航">
+        <a class="tab active" href="01-home.html"><span class="tab-ic"><i data-icon="bluetooth"></i></span><span>设备</span></a>
+        <a class="tab" href="09-logs.html"><span class="tab-ic"><i data-icon="history"></i></span><span>记录</span></a>
+        <a class="tab" href="08-protocol-tools.html"><span class="tab-ic"><i data-icon="sliders"></i></span><span>工具</span></a>
+        <a class="tab" href="12-settings.html"><span class="tab-ic"><i data-icon="settings"></i></span><span>设置</span></a>
+      </nav>
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/proto.js"></script>
+<script>
+(function(){
+  if (QS.get('state') === 'disconnected') document.body.classList.add('disconnect-state');
+  var btn = document.querySelector('[data-demo-disconnect]');
+  if (btn) btn.addEventListener('click', function(){
+    document.body.classList.add('disconnect-state');
+    toast('已断开 · 当前为“未连接”状态预览');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>记录 · 清流串口原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/proto.css">
+</head>
+<body data-page="logs">
+<div class="stage">
+  <div class="bezel">
+    <div class="phone">
+      <div class="statusbar"><span class="time">00:18</span><span class="punch"></span><span class="sysicons"><i data-icon="signal" class="ic"></i><span class="batt"></span></span></div>
+
+      <main class="app">
+        <div class="page">
+          <div class="page-head">
+            <div><div class="h1">记录</div></div>
+            <div class="head-actions">
+              <button class="iconbtn soft" type="button" id="logSearchToggle" aria-label="搜索会话"><i data-icon="search"></i></button>
+            </div>
+          </div>
+
+          <div id="logSearchWrap" class="mb-10 hide">
+            <div class="search-box">
+              <i data-icon="search"></i>
+              <input type="search" id="sessionSearch" placeholder="搜索会话" autocomplete="off">
+              <button class="mini-iconbtn" type="button" id="sessionSearchClose" aria-label="关闭搜索" style="width:26px;height:26px"><i data-icon="x"></i></button>
+            </div>
+          </div>
+
+          <div class="card storage-card">
+            <div class="storage-top">
+              <span class="si bg-teal"><i data-icon="history"></i></span>
+              <div class="flex-1 min-w-0">
+                <div class="st">本地日志</div>
+                <div class="ss">126 个会话 · 保留最近 30 天</div>
+              </div>
+              <div class="storage-num"><div class="n">18.4 MB</div><div class="l">本机占用</div></div>
+            </div>
+            <div class="progress teal"><i style="width:63%"></i></div>
+            <div class="storage-foot"><span></span><a class="link-blue" href="12-settings.html" style="font-weight:650">日志设置 ›</a></div>
+            <a class="live-session" href="04-terminal.html" aria-label="进入正在进行的会话">
+              <span class="ls-dot"></span>
+              <span class="ls-main"><span class="ls-t" style="display:block">进行中 · S-20261229-004</span><span class="ls-s" style="display:block">采样泵控制器 · 00:14:26 · 126 帧</span></span>
+              <span class="ls-link">进入终端 ›</span>
+            </a>
+          </div>
+
+          <div class="section-label"><span>会话</span><span class="link" id="exportFiltered" role="button" tabindex="0">导出筛选结果</span></div>
+          <div class="chips-scroll" data-toggle-group id="logFilter">
+            <button class="chip active" type="button" data-filter="all">全部</button>
+            <button class="chip" type="button" data-filter="pump">采样泵</button>
+            <button class="chip" type="button" data-filter="dose">加药</button>
+            <button class="chip" type="button" data-filter="cal">校准</button>
+            <button class="chip" type="button" data-filter="sampler">采样器</button>
+          </div>
+
+          <section class="log-day" data-day="today">
+            <div class="section-label" style="margin-top:14px"><span>今天 · 12 月 29 日</span><span class="dim" style="font-weight:500">2 个会话</span></div>
+
+            <a class="session-card" href="10-session-detail.html" data-device="pump" data-text="S-20261229-004 采样泵控制器 取水口 2# 陈工 下午巡检 进水浊度偏高 采样泵 1 档运行正常">
+              <div class="sc-top">
+                <span class="sc-id">S-20261229-004</span>
+                <span class="badge green"><span class="dot pulse"></span>进行中</span>
+                <span class="sc-time">00:12–00:27</span>
+              </div>
+              <div class="sc-title"><span class="dev-icon spp" style="width:26px;height:26px;border-radius:9px"><i data-icon="bluetooth" class="ic-14"></i></span>采样泵控制器 · 取水口 2#</div>
+              <div class="sc-meta"><span>SPP</span><span class="sep"></span><span>126 帧</span><span class="sep"></span><span>2.1 KB</span><span class="sep"></span><span>操作人 陈工</span></div>
+              <div class="sc-note"><i data-icon="edit"></i><span>下午巡检，进水浊度偏高，采样泵 1 档运行正常。</span></div>
+            </a>
+
+            <a class="session-card" href="10-session-detail.html" data-device="cal" data-text="S-20261228-011 实验室校准台 校准间 陈工 零点 量程校准 2 条高风险指令">
+              <div class="sc-top">
+                <span class="sc-id">S-20261228-011</span>
+                <span class="sc-time">昨天 16:20–16:44</span>
+              </div>
+              <div class="sc-title"><span class="dev-icon ble" style="width:26px;height:26px;border-radius:9px"><i data-icon="ble" class="ic-14"></i></span>实验室校准台 · 校准间</div>
+              <div class="sc-meta"><span>BLE</span><span class="sep"></span><span>88 帧</span><span class="sep"></span><span>1.4 KB</span><span class="sep"></span><span>操作人 陈工</span><span class="badge red" style="padding:1px 6px;font-size:10px">含高风险</span></div>
+              <div class="sc-note"><i data-icon="edit"></i><span>零点 / 量程校准，含 2 条高风险指令，校准后复测正常。</span></div>
+            </a>
+          </section>
+
+          <section class="log-day" data-day="yesterday">
+            <div class="section-label"><span>昨天 · 12 月 28 日</span><span class="dim" style="font-weight:500">2 个会话</span></div>
+
+            <a class="session-card" href="10-session-detail.html" data-device="dose" data-text="S-20261228-007 加药控制器 2# 加药间 李工 排空后重启加药泵 运行正常">
+              <div class="sc-top">
+                <span class="sc-id">S-20261228-007</span>
+                <span class="sc-time">09:05–09:18</span>
+              </div>
+              <div class="sc-title"><span class="dev-icon spp" style="width:26px;height:26px;border-radius:9px"><i data-icon="bluetooth" class="ic-14"></i></span>加药控制器 · 2# 加药间</div>
+              <div class="sc-meta"><span>SPP</span><span class="sep"></span><span>42 帧</span><span class="sep"></span><span>0.8 KB</span><span class="sep"></span><span>操作人 李工</span></div>
+              <div class="sc-note"><i data-icon="edit"></i><span>排空管路后重启加药泵，运行正常。</span></div>
+            </a>
+
+            <a class="session-card" href="10-session-detail.html" data-device="sampler" data-text="S-20261228-002 水质采样器 BLE 取水口 1# 王工 自动采样 4 次">
+              <div class="sc-top">
+                <span class="sc-id">S-20261228-002</span>
+                <span class="sc-time">08:31–08:46</span>
+              </div>
+              <div class="sc-title"><span class="dev-icon ble" style="width:26px;height:26px;border-radius:9px"><i data-icon="ble" class="ic-14"></i></span>水质采样器 BLE · 取水口 1#</div>
+              <div class="sc-meta"><span>BLE</span><span class="sep"></span><span>64 帧</span><span class="sep"></span><span>1.1 KB</span><span class="sep"></span><span>操作人 王工</span></div>
+              <div class="sc-note"><i data-icon="edit"></i><span>自动采样 4 次，样本编号与 WiFi 监测数据按 S-20261228-002 对齐。</span></div>
+            </a>
+          </section>
+
+          <section class="log-day" data-day="earlier">
+            <div class="section-label"><span>更早 · 12 月 27 日</span><span class="dim" style="font-weight:500">1 个会话</span></div>
+
+            <a class="session-card" href="10-session-detail.html" data-device="pump" data-text="S-20261227-013 采样泵控制器 取水口 2# 陈工 更换泵管后测试 流量 1.80 L/min 运行正常">
+              <div class="sc-top">
+                <span class="sc-id">S-20261227-013</span>
+                <span class="sc-time">15:02–15:20</span>
+              </div>
+              <div class="sc-title"><span class="dev-icon spp" style="width:26px;height:26px;border-radius:9px"><i data-icon="bluetooth" class="ic-14"></i></span>采样泵控制器 · 取水口 2#</div>
+              <div class="sc-meta"><span>SPP</span><span class="sep"></span><span>92 帧</span><span class="sep"></span><span>1.6 KB</span><span class="sep"></span><span>操作人 陈工</span></div>
+              <div class="sc-note"><i data-icon="edit"></i><span>更换泵管后测试，流量 1.80 L/min，运行正常。</span></div>
+            </a>
+          </section>
+
+          <div class="card empty-card hide" id="sessionsEmpty">
+            <div class="eic bg-gray"><i data-icon="search"></i></div>
+            <div class="et" style="font-size:15px">没有匹配的会话</div>
+            <button class="btn btn-soft btn-sm mt-10" type="button" id="clearSessionFilter">清除筛选</button>
+          </div>
+
+        </div>
+      </main>
+
+      <nav class="bottom-tabs" aria-label="主导航">
+        <a class="tab" href="01-home.html"><span class="tab-ic"><i data-icon="bluetooth"></i></span><span>设备</span></a>
+        <a class="tab active" href="09-logs.html"><span class="tab-ic"><i data-icon="history"></i></span><span>记录</span></a>
+        <a class="tab" href="08-protocol-tools.html"><span class="tab-ic"><i data-icon="sliders"></i></span><span>工具</span></a>
+        <a class="tab" href="12-settings.html"><span class="tab-ic"><i data-icon="settings"></i></span><span>设置</span></a>
+      </nav>
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/proto.js"></script>
+<script>
+(function(){
+  var filter='all', query='';
+  var filterGroup=document.getElementById('logFilter');
+  var searchWrap=document.getElementById('logSearchWrap');
+  var searchInput=document.getElementById('sessionSearch');
+  function apply(){
+    var visible=0;
+    document.querySelectorAll('.session-card').forEach(function(card){
+      var ok=(filter==='all' || card.getAttribute('data-device')===filter) && (!query || card.getAttribute('data-text').toLowerCase().indexOf(query)>=0 || card.textContent.toLowerCase().indexOf(query)>=0);
+      card.classList.toggle('hide', !ok); if(ok) visible++;
+    });
+    document.querySelectorAll('.log-day').forEach(function(day){
+      var any=day.querySelectorAll('.session-card:not(.hide)').length>0;
+      day.classList.toggle('hide', !any);
+      var count=day.querySelectorAll('.session-card:not(.hide)').length;
+      var label=day.querySelector('.section-label .dim'); if(label) label.textContent=count+' 个会话';
+    });
+    document.getElementById('sessionsEmpty').classList.toggle('hide', visible!==0);
+    document.getElementById('exportFiltered').textContent='导出筛选结果 ('+visible+')';
+  }
+  function reset(){
+    filter='all'; query=''; searchInput.value='';
+    filterGroup.querySelectorAll('button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-filter')==='all'); });
+    apply();
+  }
+  filterGroup.addEventListener('groupchange', function(e){ filter=e.detail.button.getAttribute('data-filter'); apply(); });
+  searchInput.addEventListener('input', function(){ query=searchInput.value.trim().toLowerCase(); apply(); });
+  document.getElementById('logSearchToggle').addEventListener('click', function(){
+    var open=searchWrap.classList.toggle('hide')===false;
+    if(open){ setTimeout(function(){ searchInput.focus(); }, 30); } else { searchInput.value=''; query=''; apply(); }
+  });
+  document.getElementById('sessionSearchClose').addEventListener('click', function(){ searchWrap.classList.add('hide'); searchInput.value=''; query=''; apply(); });
+  document.getElementById('clearSessionFilter').addEventListener('click', reset);
+  function doExport(){
+    var n=document.querySelectorAll('.session-card:not(.hide)').length;
+    if(!n){ toast('当前没有可导出的会话'); return; }
+    toast('将导出 ' + n + ' 个会话');
+  }
+  document.getElementById('exportFiltered').addEventListener('click', doExport);
+  document.getElementById('exportFiltered').addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); doExport(); } });
+  apply();
+})();
+</script>
+</body>
+</html>

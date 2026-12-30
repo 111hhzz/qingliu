@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>隐私与权限 · 清流串口原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/proto.css">
+</head>
+<body data-page="privacy">
+<div class="stage">
+  <div class="bezel">
+    <div class="phone">
+      <div class="statusbar"><span class="time">00:18</span><span class="punch"></span><span class="sysicons"><i data-icon="signal" class="ic"></i><span class="batt"></span></span></div>
+
+      <main class="app">
+        <div class="topbar">
+          <a class="iconbtn" href="12-settings.html" aria-label="返回设置"><i data-icon="chevron-left"></i></a>
+          <div class="tb-title"><h1>隐私与权限</h1></div>
+          <div class="tb-side"></div>
+        </div>
+
+        <div class="page">
+          <div class="section-label"><span>权限清单</span></div>
+          <div class="card" style="padding:6px 14px">
+            <div class="manifest-item"><div class="mi-code">BLUETOOTH_SCAN</div><div class="mi-desc">发现附近蓝牙设备（Android 12+）</div></div>
+            <div class="manifest-item"><div class="mi-code">BLUETOOTH_CONNECT</div><div class="mi-desc">连接设备、读取状态、读写 GATT 特征</div></div>
+            <div class="manifest-item"><div class="mi-code">ACCESS_FINE_LOCATION <span class="badge outline" style="margin-left:4px">仅 ≤ Android 11</span></div><div class="mi-desc">Android 11 及以下蓝牙扫描需要；不记录位置</div></div>
+            <div class="manifest-item"><div class="mi-code">FOREGROUND_SERVICE</div><div class="mi-desc">连接期间保持蓝牙链路</div></div>
+            <div class="manifest-item"><div class="mi-code">FOREGROUND_SERVICE_CONNECTED_DEVICE</div><div class="mi-desc">已连接设备类型（Android 14+）</div></div>
+            <div class="manifest-item"><div class="mi-code">POST_NOTIFICATIONS <span class="badge outline" style="margin-left:4px">可选</span></div><div class="mi-desc">Android 13+ 前台服务通知；拒绝后仍可连接</div></div>
+            <div class="manifest-item"><div class="mi-code">BLUETOOTH / BLUETOOTH_ADMIN <span class="badge outline" style="margin-left:4px">仅 ≤ Android 11</span></div><div class="mi-desc">Android 11 及以下蓝牙访问</div></div>
+          </div>
+
+          <div class="section-label"><span>数据在哪里</span></div>
+          <div class="payload-box" style="background:#0d1a2c">
+            <div class="flow-step">
+              <div class="flow-no">1</div>
+              <div><div class="flow-t">蓝牙收发</div><div class="flow-s">内存与系统蓝牙栈处理，不落盘</div></div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-no">2</div>
+              <div><div class="flow-t">本机日志</div><div class="flow-s">会话与 TX/RX 写入应用私有数据库，按保留策略清理</div></div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-no">3</div>
+              <div><div class="flow-t">由你主动导出</div><div class="flow-s">仅在你导出或分享时，经系统组件写出 TXT / CSV / JSON</div></div>
+            </div>
+          </div>
+
+          <div class="section-label" id="licenses"><span>第三方组件与许可</span></div>
+          <div class="group">
+            <div class="row compact">
+              <span class="row-icon bg-blue"><i data-icon="layers"></i></span>
+              <div class="row-main"><div class="row-title">MIUIX（Miuix）0.9.4</div></div>
+              <span class="badge outline">Apache-2.0</span>
+            </div>
+            <div class="row compact">
+              <span class="row-icon bg-teal"><i data-icon="layers"></i></span>
+              <div class="row-main"><div class="row-title">AndroidX / Jetpack Compose</div></div>
+              <span class="badge outline">Apache-2.0</span>
+            </div>
+            <div class="row compact">
+              <span class="row-icon bg-violet"><i data-icon="layers"></i></span>
+              <div class="row-main"><div class="row-title">Kotlin / 协程 / Serialization</div></div>
+              <span class="badge outline">Apache-2.0</span>
+            </div>
+          </div>
+
+          <div class="tiny dim text-center mt-16" style="line-height:1.7">
+            清流串口 1.0.0 · HTML 原型
+          </div>
+        </div>
+      </main>
+
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/proto.js"></script>
+</body>
+</html>

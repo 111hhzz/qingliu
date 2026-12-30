@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>快捷命令 · 清流串口原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/proto.css">
+</head>
+<body data-page="commands">
+<div class="stage">
+  <div class="bezel">
+    <div class="phone">
+      <div class="statusbar"><span class="time">00:18</span><span class="punch"></span><span class="sysicons"><i data-icon="signal" class="ic"></i><span class="batt"></span></span></div>
+
+      <main class="app">
+        <div class="topbar">
+          <a class="iconbtn" href="04-terminal.html" aria-label="返回终端"><i data-icon="chevron-left"></i></a>
+          <div class="tb-title"><h1>快捷命令</h1></div>
+          <div class="tb-side wide"><button class="text-action" type="button" data-open-sheet="io-sheet">导入/导出</button></div>
+        </div>
+
+        <div class="page">
+          <button class="card tight w-full" type="button" data-open-sheet="device-sheet" style="display:flex;align-items:center;gap:11px;text-align:left;padding:11px 12px">
+            <span class="dev-icon spp" id="cmdDeviceIcon" style="width:38px;height:38px;border-radius:12px"><i data-icon="bluetooth" class="ic-20"></i></span>
+            <span class="flex-1 min-w-0">
+              <span class="dev-name" style="display:flex"><span class="nm cmd-device-name">采样泵控制器</span></span>
+              <span class="dev-meta" style="display:flex"><span class="cmd-device-sub">5 条命令 · 2 条高风险 · 已连接</span></span>
+            </span>
+            <i data-icon="chevron-down" class="ic-18" style="color:var(--ink-3)"></i>
+          </button>
+
+          <div class="chips-scroll mt-12" data-toggle-group id="groupFilter">
+            <button class="chip active" type="button" data-group="all">全部 <span class="tiny dim" style="font-weight:600">5</span></button>
+            <button class="chip" type="button" data-group="采样控制">采样控制 <span class="tiny dim" style="font-weight:600">3</span></button>
+            <button class="chip" type="button" data-group="校准">校准 <span class="tiny dim" style="font-weight:600">1</span></button>
+            <button class="chip" type="button" data-group="安全">安全 <span class="tiny dim" style="font-weight:600">1</span></button>
+          </div>
+
+          <div class="section-label"><span>命令列表</span></div>
+
+          <div id="cmdList">
+            <article class="cmd-card" data-group="采样控制" data-key="readTurbidity">
+              <div class="cmd-top">
+                <div class="cmd-name">读取浊度</div>
+                <span class="spacer"></span>
+                <button class="cmd-more" type="button" data-menu="readTurbidity" aria-label="读取浊度更多操作"><i data-icon="more"></i></button>
+              </div>
+              <div class="cmd-desc">功能 04 · 2 个寄存器</div>
+              <div class="cmd-frames"><div class="frame-bar"><span class="byte">01</span><span class="byte">04</span><span class="byte">00</span><span class="byte">00</span><span class="byte">00</span><span class="byte">02</span><span class="byte crc">71</span><span class="byte crc">CB</span></div></div>
+              <div class="cmd-foot">
+                <div class="cmd-meta"><span>HEX · 8 B</span></div>
+                <button class="cmd-send" type="button" data-cmd="readTurbidity">预览并发送<i data-icon="send"></i></button>
+              </div>
+            </article>
+
+            <article class="cmd-card" data-group="采样控制" data-key="startPump">
+              <div class="cmd-top">
+                <div class="cmd-name">启动采样泵</div>
+                <span class="spacer"></span>
+                <button class="cmd-more" type="button" data-menu="startPump" aria-label="启动采样泵更多操作"><i data-icon="more"></i></button>
+              </div>
+              <div class="cmd-desc">默认 1 档 · 约 1.82 L/min</div>
+              <div class="cmd-frames"><div class="frame-bar"><span class="byte">01</span><span class="byte">06</span><span class="byte">00</span><span class="byte">0A</span><span class="byte">00</span><span class="byte">01</span><span class="byte crc">68</span><span class="byte crc">08</span></div></div>
+              <div class="cmd-foot">
+                <div class="cmd-meta"><span>HEX · 8 B</span></div>
+                <button class="cmd-send" type="button" data-cmd="startPump">预览并发送<i data-icon="send"></i></button>
+              </div>
+            </article>
+
+            <article class="cmd-card" data-group="采样控制" data-key="stopPump">
+              <div class="cmd-top">
+                <div class="cmd-name">停止采样泵</div>
+                <span class="spacer"></span>
+                <button class="cmd-more" type="button" data-menu="stopPump" aria-label="停止采样泵更多操作"><i data-icon="more"></i></button>
+              </div>
+              <div class="cmd-desc">仅停泵；急停关闭加药阀</div>
+              <div class="cmd-frames"><div class="frame-bar"><span class="byte">01</span><span class="byte">06</span><span class="byte">00</span><span class="byte">0A</span><span class="byte">00</span><span class="byte">00</span><span class="byte crc">A9</span><span class="byte crc">C8</span></div></div>
+              <div class="cmd-foot">
+                <div class="cmd-meta"><span>HEX · 8 B</span></div>
+                <button class="cmd-send" type="button" data-cmd="stopPump">预览并发送<i data-icon="send"></i></button>
+              </div>
+            </article>
+
+            <article class="cmd-card risk" data-group="校准" data-key="zeroCal">
+              <div class="cmd-top">
+                <div class="cmd-name">零点校准</div>
+                <span class="badge red" style="margin-left:2px"><i data-icon="alert"></i>高风险</span>
+                <span class="spacer"></span>
+                <button class="cmd-more" type="button" data-menu="zeroCal" aria-label="零点校准更多操作"><i data-icon="more"></i></button>
+              </div>
+              <div class="cmd-desc">写入零点参数 · 需已浸入校准液</div>
+              <div class="cmd-frames"><div class="frame-bar"><span class="byte">01</span><span class="byte">06</span><span class="byte">00</span><span class="byte">20</span><span class="byte">00</span><span class="byte">01</span><span class="byte crc">49</span><span class="byte crc">C0</span></div></div>
+              <div class="cmd-foot">
+                <div class="cmd-meta"><span>HEX · 8 B</span><span>·</span><span class="text-red">始终二次确认 · 不可自动任务</span></div>
+                <button class="cmd-send risk" type="button" data-cmd="zeroCal">确认发送<i data-icon="shield"></i></button>
+              </div>
+            </article>
+
+            <article class="cmd-card risk" data-group="安全" data-key="reset">
+              <div class="cmd-top">
+                <div class="cmd-name">复位控制器</div>
+                <span class="badge red" style="margin-left:2px"><i data-icon="alert"></i>高风险</span>
+                <span class="spacer"></span>
+                <button class="cmd-more" type="button" data-menu="reset" aria-label="复位控制器更多操作"><i data-icon="more"></i></button>
+              </div>
+              <div class="cmd-desc">立即中断采样、排空与加药流程</div>
+              <div class="cmd-frames"><div class="frame-bar"><span class="byte">01</span><span class="byte">06</span><span class="byte">00</span><span class="byte">21</span><span class="byte">00</span><span class="byte">01</span><span class="byte crc">18</span><span class="byte crc">00</span></div></div>
+              <div class="cmd-foot">
+                <div class="cmd-meta"><span>HEX · 8 B</span><span>·</span><span class="text-red">始终二次确认 · 不可自动任务</span></div>
+                <button class="cmd-send risk" type="button" data-cmd="reset">确认发送<i data-icon="shield"></i></button>
+              </div>
+            </article>
+          </div>
+
+          <a class="add-card" href="06-command-edit.html"><i data-icon="plus"></i>新建快捷命令</a>
+
+          <div class="notice mt-12"><i data-icon="shield"></i><div>高风险指令不可加入自动任务。</div></div>
+        </div>
+      </main>
+
+      <!-- 切换设备 -->
+      <div class="sheet-layer" id="device-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="切换设备档案">
+          <div class="grabber"></div>
+          <div class="sheet-head"><div class="sh-main"><div class="sheet-title">切换设备档案</div></div><button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button></div>
+          <div class="sheet-body">
+            <button class="opt-row sel" type="button" data-dev="spp">
+              <span class="or-ic bg-blue"><i data-icon="bluetooth"></i></span>
+              <span class="or-main"><span class="or-t">采样泵控制器</span><span class="or-s" style="display:block">经典 SPP · 5 条 · 2 条高风险 · 已连接</span></span>
+              <span class="radio"><i data-icon="check"></i></span>
+            </button>
+            <button class="opt-row" type="button" data-dev="ble">
+              <span class="or-ic bg-teal"><i data-icon="ble"></i></span>
+              <span class="or-main"><span class="or-t">水质采样器 BLE</span><span class="or-s" style="display:block">BLE UART · 未连接</span></span>
+              <span class="radio"><i data-icon="check"></i></span>
+            </button>
+            <button class="opt-row" type="button" data-dev="cal">
+              <span class="or-ic bg-violet"><i data-icon="flask"></i></span>
+              <span class="or-main"><span class="or-t">实验室校准台</span><span class="or-s" style="display:block">BLE UART · 未连接</span></span>
+              <span class="radio"><i data-icon="check"></i></span>
+            </button>
+          </div>
+          <div class="sheet-actions"><button class="btn btn-primary btn-block" type="button" data-close-sheet>完成</button></div>
+        </div>
+      </div>
+
+      <!-- 导入导出 -->
+      <div class="sheet-layer" id="io-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="导入或导出快捷命令">
+          <div class="grabber"></div>
+          <div class="sheet-head"><div class="sh-main"><div class="sheet-title">导入 / 导出快捷命令</div></div><button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button></div>
+          <div class="sheet-body">
+            <button class="opt-row" type="button" data-io="导出当前设备 · JSON">
+              <span class="or-ic bg-blue"><i data-icon="file-code"></i></span>
+              <span class="or-main"><span class="or-t">导出当前设备（JSON）</span><span class="or-s" style="display:block">完整命令字段</span></span>
+              <i data-icon="download" class="small-chev"></i>
+            </button>
+            <button class="opt-row" type="button" data-io="导出全部命令 · CSV">
+              <span class="or-ic bg-teal"><i data-icon="file-text"></i></span>
+              <span class="or-main"><span class="or-t">导出 CSV 表格</span><span class="or-s" style="display:block">适合批量维护</span></span>
+              <i data-icon="download" class="small-chev"></i>
+            </button>
+            <button class="opt-row" type="button" data-io="导入 · JSON / CSV">
+              <span class="or-ic bg-amber"><i data-icon="upload"></i></span>
+              <span class="or-main"><span class="or-t">导入快捷命令</span><span class="or-s" style="display:block">支持 JSON / CSV · 导入前预览</span></span>
+              <i data-icon="chevron-right" class="small-chev"></i>
+            </button>
+            <div class="notice mt-4"><i data-icon="shield"></i><div>导入不会自动发送命令。</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 普通预览 -->
+      <div class="sheet-layer" id="preview-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="发送预览">
+          <div class="grabber"></div>
+          <div class="sheet-head"><div class="sh-main"><div class="sheet-title" id="pvName">启动采样泵</div><div class="sheet-desc" id="pvDesc"></div></div><button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button></div>
+          <div class="sheet-body">
+            <div class="dest-card">
+              <div class="dev-icon spp" style="width:36px;height:36px;border-radius:12px"><i data-icon="bluetooth" class="ic-18"></i></div>
+              <div class="flex-1 min-w-0"><div class="row-title" style="font-size:13.5px">采样泵控制器</div><div class="tiny dim mono">SPP · 98:D3:31:F5:2A:10 · 已连接</div></div>
+              <span class="badge green"><span class="dot"></span>在线</span>
+            </div>
+            <div class="payload-box mt-10">
+              <div class="pb-label"><span>实际发送内容</span><span class="mono" id="pvCount">8 B</span></div>
+              <div class="frame-bar" id="pvFrame"></div>
+              <div class="pb-decode" id="pvDecode"></div>
+            </div>
+                      </div>
+          <div class="sheet-actions">
+            <button class="btn btn-secondary" type="button" data-close-sheet>取消</button>
+            <button class="btn btn-primary" type="button" id="pvSendBtn"><i data-icon="send"></i>发送指令</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 高风险确认 -->
+      <div class="sheet-layer" id="high-risk-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="高风险指令确认">
+          <div class="grabber"></div>
+          <div class="sheet-head">
+            <div class="dialog-ic bg-red" style="margin:0;width:40px;height:40px;border-radius:11px"><i data-icon="alert"></i></div>
+            <div class="sh-main"><div class="sheet-title" id="hrTitle">确认发送高风险指令</div><div class="sheet-desc">零点校准 · 采样泵控制器</div></div>
+            <button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button>
+          </div>
+          <div class="sheet-body">
+            <div class="risk-banner"><i data-icon="alert"></i><div id="hrRiskText"></div></div>
+            <div class="payload-box mt-10">
+              <div class="pb-label"><span>将发送的原始字节</span><span class="mono" id="hrCount">8 B</span></div>
+              <div class="frame-bar" id="hrFrame"></div>
+              <div class="pb-decode" id="hrDecode"></div>
+            </div>
+            <div class="mt-12">
+              <button class="hold-btn danger" type="button" id="hrHold"><span class="hold-fill"></span><span class="hold-label"><i data-icon="shield"></i><span class="hold-text">按住 1.5 秒 · 确认发送</span></span></button>
+              <div class="hold-hint">松手即取消 · 不可加入自动任务</div>
+            </div>
+          </div>
+          <div class="sheet-actions"><button class="btn btn-secondary btn-block" type="button" data-close-sheet>取消，不发送</button></div>
+        </div>
+      </div>
+
+      <!-- 命令操作菜单 -->
+      <div class="sheet-layer" id="menu-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="命令操作">
+          <div class="grabber"></div>
+          <div class="sheet-head"><div class="sh-main"><div class="sheet-title" id="menuTitle">启动采样泵</div><div class="sheet-desc" id="menuSub">采样控制 · HEX · 8 B</div></div><button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button></div>
+          <div class="sheet-body">
+            <div class="group">
+              <a class="row compact" href="06-command-edit.html"><span class="row-icon bg-blue"><i data-icon="edit"></i></span><div class="row-main"><div class="row-title">编辑命令</div></div><i data-icon="chevron-right" class="small-chev"></i></a>
+              <button class="row compact" type="button" id="dupBtn"><span class="row-icon bg-violet"><i data-icon="copy"></i></span><div class="row-main"><div class="row-title">复制为新命令</div></div><i data-icon="chevron-right" class="small-chev"></i></button>
+              <button class="row compact" type="button" data-open-sheet="delete-dialog"><span class="row-icon bg-red"><i data-icon="trash"></i></span><div class="row-main"><div class="row-title text-red">删除命令</div></div><i data-icon="chevron-right" class="small-chev"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 删除确认 -->
+      <div class="sheet-layer dialog" id="delete-dialog" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="alertdialog" aria-modal="true" aria-label="删除命令">
+          <div class="dialog-ic bg-red"><i data-icon="trash"></i></div>
+          <div class="dialog-title" id="delTitle">删除这条快捷命令？</div>
+          <div class="dialog-desc">删除后不影响历史日志；顺序任务中的引用会失效。</div>
+          <div class="dialog-actions"><button class="btn btn-secondary" type="button" data-close-sheet>取消</button><button class="btn btn-danger" type="button" id="delConfirm">删除</button></div>
+        </div>
+      </div>
+
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/proto.js"></script>
+<script>
+(function(){
+  var CMD = {
+    readTurbidity: { name:'读取浊度', group:'采样控制', hex:'01 04 00 00 00 02 71 CB', desc:'功能 04 · 2 个寄存器', decoded:'<b>从站 1 · 功能 04 · 起始 0000 · 数量 2</b> · CRC16-Modbus 71CB（小端）' },
+    startPump: { name:'启动采样泵', group:'采样控制', hex:'01 06 00 0A 00 01 68 08', desc:'默认 1 档 · 约 1.82 L/min', decoded:'<b>写入单寄存器 · 采样泵使能 = 1 档</b> · CRC16-Modbus 0868（小端）' },
+    stopPump: { name:'停止采样泵', group:'采样控制', hex:'01 06 00 0A 00 00 A9 C8', desc:'仅停泵；急停关闭加药阀', decoded:'<b>写入单寄存器 · 采样泵使能 = 0</b> · CRC16-Modbus C8A9（小端）' },
+    zeroCal: { name:'零点校准', group:'校准', risk:true, hex:'01 06 00 20 00 01 49 C0', desc:'修改传感器零点', decoded:'<b>写入单寄存器 · 零点校准触发 = 1</b> · CRC16-Modbus C049（小端）', riskText:'<b>会改变传感器零点参数，影响后续监测数据。</b>确认已浸入零点校准液。' },
+    reset: { name:'复位控制器', group:'安全', risk:true, hex:'01 06 00 21 00 01 18 00', desc:'中断当前流程', decoded:'<b>写入单寄存器 · 控制器复位 = 1</b> · CRC16-Modbus 0018（小端）', riskText:'<b>会立即中断采样、排空或加药流程。</b>' }
+  };
+  function bytesOf(hex){ return hex.replace(/[^0-9a-fA-F]/g,'').match(/.{2}/g) || []; }
+  function frameHtml(hex, cls){
+    var bs = bytesOf(hex), n = bs.length, out = '';
+    bs.forEach(function(b, i){ out += '<span class="byte' + (i >= n - 2 ? ' crc' : '') + (cls ? ' ' + cls : '') + '">' + b + '</span>'; });
+    return out;
+  }
+  var current = 'startPump', riskKey = 'zeroCal', menuKey = null;
+
+  function openCommand(key){
+    var c = CMD[key]; if (!c) return;
+    document.querySelectorAll('.sheet-layer.open').forEach(closeSheet);
+    if (c.risk) {
+      riskKey = key;
+      document.getElementById('hrTitle').textContent = '确认发送：' + c.name;
+      document.querySelector('#high-risk-sheet .sheet-desc').textContent = c.name + ' · ' + c.group;
+      document.getElementById('hrRiskText').innerHTML = c.riskText;
+      document.getElementById('hrFrame').innerHTML = frameHtml(c.hex, 'risk');
+      document.getElementById('hrCount').textContent = bytesOf(c.hex).length + ' B';
+      document.getElementById('hrDecode').innerHTML = c.decoded;
+      openSheet('high-risk-sheet');
+    } else {
+      current = key;
+      document.getElementById('pvName').textContent = c.name + ' · 发送预览';
+      document.getElementById('pvDesc').textContent = c.desc;
+      document.getElementById('pvFrame').innerHTML = frameHtml(c.hex);
+      document.getElementById('pvCount').textContent = bytesOf(c.hex).length + ' B';
+      document.getElementById('pvDecode').innerHTML = c.decoded;
+      openSheet('preview-sheet');
+    }
+  }
+  document.querySelectorAll('[data-cmd]').forEach(function(b){ b.addEventListener('click', function(){ openCommand(b.getAttribute('data-cmd')); }); });
+  document.getElementById('pvSendBtn').addEventListener('click', function(){
+    var c = CMD[current];
+    closeSheet(document.getElementById('preview-sheet'));
+    toast('已发送「' + c.name + '」' + bytesOf(c.hex).length + ' B · 已写入本地审计记录');
+  });
+  bindHoldButton(document.getElementById('hrHold'), function(){
+    var c = CMD[riskKey];
+    closeSheet(document.getElementById('high-risk-sheet'));
+    toast('高风险指令已发送并留痕：' + c.name);
+  }, 1500);
+
+  function openMenu(key){
+    var c = CMD[key]; if (!c) return;
+    menuKey = key;
+    document.getElementById('menuTitle').textContent = c.name;
+    document.getElementById('menuSub').textContent = c.group + ' · HEX · ' + bytesOf(c.hex).length + ' B' + (c.risk ? ' · 高风险' : '');
+    document.getElementById('delTitle').textContent = '删除「' + c.name + '」？';
+    openSheet('menu-sheet');
+  }
+  document.querySelectorAll('[data-menu]').forEach(function(b){ b.addEventListener('click', function(e){ e.stopPropagation(); openMenu(b.getAttribute('data-menu')); }); });
+  document.getElementById('dupBtn').addEventListener('click', function(){
+    closeSheet(document.getElementById('menu-sheet'));
+    toast('已复制为「' + CMD[menuKey].name + ' 副本」· 原型演示');
+  });
+  document.getElementById('delConfirm').addEventListener('click', function(){
+    closeSheet(document.getElementById('delete-dialog')); closeSheet(document.getElementById('menu-sheet'));
+    toast('原型演示：已删除「' + CMD[menuKey].name + '」');
+  });
+  // long press on a card opens the menu
+  document.querySelectorAll('.cmd-card').forEach(function(card){
+    var timer = null;
+    function start(e){
+      if (e.target.closest('button,a')) return;
+      timer = setTimeout(function(){ timer = null; openMenu(card.getAttribute('data-key')); }, 550);
+    }
+    function stop(){ if (timer) { clearTimeout(timer); timer = null; } }
+    card.addEventListener('pointerdown', start);
+    card.addEventListener('pointerup', stop); card.addEventListener('pointercancel', stop); card.addEventListener('pointerleave', stop);
+  });
+
+  // group filter
+  var gf = document.getElementById('groupFilter');
+  gf.addEventListener('groupchange', function(e){
+    var g = e.detail.button.getAttribute('data-group');
+    document.querySelectorAll('.cmd-card').forEach(function(card){ card.classList.toggle('hide', g !== 'all' && card.getAttribute('data-group') !== g); });
+  });
+
+  // device picker
+  var DEV = {
+    spp: { name:'采样泵控制器', cls:'spp', icon:'bluetooth', badge:'SPP', badgeCls:'blue', sub:'5 条命令 · 2 条高风险 · 已连接' },
+    ble: { name:'水质采样器 BLE', cls:'ble', icon:'ble', badge:'BLE', badgeCls:'teal', sub:'5 条示例命令 · 2 条高风险 · 已连接' },
+    cal: { name:'实验室校准台', cls:'ble', icon:'ble', badge:'BLE', badgeCls:'teal', sub:'5 条示例命令 · 2 条高风险 · 未连接' }
+  };
+  document.querySelectorAll('[data-dev]').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('[data-dev]').forEach(function(x){ x.classList.toggle('sel', x === b); });
+      var d = DEV[b.getAttribute('data-dev')];
+      var ic = document.getElementById('cmdDeviceIcon');
+      ic.className = 'dev-icon ' + d.cls; ic.style.width = '38px'; ic.style.height = '38px'; ic.style.borderRadius = '12px';
+      ic.innerHTML = '<i data-icon="' + d.icon + '" class="ic-20"></i>'; hydrateIcons(ic);
+      document.querySelector('.cmd-device-name').textContent = d.name;
+      var badge = document.querySelector('#cmdDeviceIcon').parentElement.querySelector('.badge');
+      badge.textContent = d.badge; badge.className = 'badge ' + d.badgeCls;
+      document.querySelector('.cmd-device-sub').textContent = d.sub;
+      closeSheet(document.getElementById('device-sheet'));
+      toast('已切换到「' + d.name + '」');
+    });
+  });
+  document.querySelectorAll('[data-io]').forEach(function(b){ b.addEventListener('click', function(){ closeSheet(document.getElementById('io-sheet')); toast('原型演示：' + b.getAttribute('data-io')); }); });
+
+  var sh = QS.get('sheet');
+  if (sh === 'preview') openCommand('startPump');
+  else if (sh === 'high-risk') openCommand('zeroCal');
+  else if (sh && document.getElementById(sh)) openSheet(sh);
+})();
+</script>
+</body>
+</html>

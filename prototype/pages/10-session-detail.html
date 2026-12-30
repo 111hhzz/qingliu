@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>会话详情与导出 · 清流串口原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/proto.css">
+</head>
+<body data-page="session-detail">
+<div class="stage">
+  <div class="bezel">
+    <div class="phone">
+      <div class="statusbar"><span class="time">00:18</span><span class="punch"></span><span class="sysicons"><i data-icon="signal" class="ic"></i><span class="batt"></span></span></div>
+
+      <main class="app no-scroll">
+        <div class="topbar">
+          <a class="iconbtn" href="09-logs.html" aria-label="返回记录"><i data-icon="chevron-left"></i></a>
+          <div class="tb-title"><h1>会话详情</h1></div>
+          <div class="tb-side"><button class="iconbtn ghost" type="button" data-open-sheet="export-sheet" aria-label="导出会话"><i data-icon="download"></i></button></div>
+        </div>
+
+        <div class="scroll-body">
+          <div class="page">
+            <!-- 会话摘要 -->
+            <div class="card" style="padding:14px 15px">
+              <div class="flex items-center gap-6 flex-wrap">
+                <span class="sc-id" id="detailId">S-20261229-004</span>
+                <span class="badge green"><span class="dot pulse"></span>进行中</span>
+                <span class="spacer"></span>
+                <span class="tiny dim mono">00:12–00:27 · 15 分钟</span>
+              </div>
+              <div class="h3 mt-8" id="detailTitle" style="display:flex;align-items:center;gap:7px"><span class="dev-icon spp" style="width:28px;height:28px;border-radius:9px"><i data-icon="bluetooth" class="ic-15"></i></span>采样泵控制器 · 取水口 2#</div>
+              <div class="kv-grid mt-12">
+                <div class="kv"><div class="k">样本编号</div><div class="v mono" id="detailSample" style="font-size:12.5px">S-20261229-004</div></div>
+                <div class="kv"><div class="k">操作人</div><div class="v" id="detailOperator">陈工</div></div>
+                <div class="kv"><div class="k">链路 / 设备 MAC</div><div class="v" style="font-size:11.5px;line-height:1.5">SPP · <span class="mono">98:D3:31:F5:2A:10</span></div></div>
+                <div class="kv"><div class="k">记录量</div><div class="v">126 帧 · 2.1 KB</div></div>
+              </div>
+              <div class="sc-note" style="margin-top:12px;padding-top:10px">
+                <i data-icon="edit"></i>
+                <span class="flex-1" id="detailNote">下午巡检，进水浊度偏高，采样泵 1 档运行正常。</span>
+                <button class="link-blue tiny nowrap" type="button" data-open-sheet="session-sheet" style="font-weight:650">编辑</button>
+              </div>
+            </div>
+
+
+            <!-- 过滤 -->
+            <div class="section-label"><span>收发记录</span><span class="dim" style="font-weight:500" id="detailCount">最近 9 条 / 126 帧</span></div>
+            <div class="search-box">
+              <i data-icon="search"></i>
+              <input type="search" id="detailSearch" placeholder="搜索关键字或 HEX" autocomplete="off">
+            </div>
+            <div class="chips-scroll mt-8" data-toggle-group id="detailFilter">
+              <button class="chip sm active" type="button" data-filter="all">全部</button>
+              <button class="chip sm" type="button" data-filter="risk">高风险</button>
+              <button class="chip sm" type="button" data-filter="error">异常</button>
+              <button class="chip sm" type="button" data-filter="tx">仅 TX</button>
+              <button class="chip sm" type="button" data-filter="rx">仅 RX</button>
+            </div>
+
+            <div id="detailLogs" class="mt-8">
+              <div class="log-item tx" data-kind="tx" data-risk="0" data-error="0">
+                <div class="log-meta"><span class="dir">TX</span><span class="log-time">00:14:03.102</span><span class="log-bytes">8 B</span><span class="log-fmt">HEX</span><span class="log-note">读取浊度</span></div>
+                <div class="log-hex">01 04 00 00 00 02 <span class="crc">71 CB</span></div>
+                <div class="log-text"><span class="ok">CRC16-Modbus 71CB</span> · 从站 1 · 功能 04 · 数量 2</div>
+              </div>
+              <div class="log-item rx" data-kind="rx" data-risk="0" data-error="0">
+                <div class="log-meta"><span class="dir">RX</span><span class="log-time">00:14:03.165</span><span class="log-bytes">9 B</span><span class="log-fmt">HEX</span><span class="log-note">浊度响应</span></div>
+                <div class="log-hex">01 04 04 00 F5 00 64 <span class="crc">EA 5D</span></div>
+                <div class="log-text"><span class="ok">CRC 通过</span> · 寄存器 0x0000 = 245，0x0001 = 100</div>
+              </div>
+              <div class="log-item tx" data-kind="tx" data-risk="0" data-error="0">
+                <div class="log-meta"><span class="dir">TX</span><span class="log-time">00:14:09.420</span><span class="log-bytes">8 B</span><span class="log-fmt">HEX</span><span class="log-note">启动采样泵 1 档</span></div>
+                <div class="log-hex">01 06 00 0A 00 01 <span class="crc">68 08</span></div>
+                <div class="log-text"><span class="ok">CRC16-Modbus 0868</span> · 写入单寄存器 · 采样泵使能 = 1</div>
+              </div>
+              <div class="log-item rx" data-kind="rx" data-risk="0" data-error="0">
+                <div class="log-meta"><span class="dir">RX</span><span class="log-time">00:14:09.471</span><span class="log-bytes">8 B</span><span class="log-fmt">HEX</span><span class="log-note">设备回显</span></div>
+                <div class="log-hex">01 06 00 0A 00 01 <span class="crc">68 08</span></div>
+                <div class="log-text"><span class="ok">CRC 通过</span> · 写入成功</div>
+              </div>
+              <div class="log-item rx" data-kind="rx" data-risk="0" data-error="0">
+                <div class="log-meta"><span class="dir">RX</span><span class="log-time">00:14:09.508</span><span class="log-bytes">23 B</span><span class="log-fmt">ASCII</span><span class="log-note">设备调试输出</span></div>
+                <div class="log-text-main">PUMP:ON  FLOW=1.82L/min</div>
+                <div class="log-text">ASCII 解码 · 原始 23 字节</div>
+              </div>
+              <div class="log-item tx risk" data-kind="tx" data-risk="1" data-error="0">
+                <div class="log-meta"><span class="dir">TX</span><span class="log-time">00:14:12.771</span><span class="log-bytes">8 B</span><span class="log-fmt">HEX</span><span class="log-note">开启加药阀 30 s</span><span class="badge red" style="padding:1px 6px;font-size:10px">高风险</span></div>
+                <div class="log-hex">01 06 00 0C 00 1E <span class="crc">C9 C1</span></div>
+                <div class="log-text"><span class="warn">二次确认已通过（按住 1.5 秒）</span> · 写入值 0x001E = 30 s</div>
+              </div>
+              <div class="log-item rx" data-kind="rx" data-risk="0" data-error="0">
+                <div class="log-meta"><span class="dir">RX</span><span class="log-time">00:14:12.830</span><span class="log-bytes">8 B</span><span class="log-fmt">HEX</span><span class="log-note">加药阀回显</span></div>
+                <div class="log-hex">01 06 00 0C 00 1E <span class="crc">C9 C1</span></div>
+                <div class="log-text"><span class="ok">CRC 通过</span> · 写入成功</div>
+              </div>
+              <div class="log-item error rx" data-kind="rx" data-risk="0" data-error="1">
+                <div class="log-meta"><span class="dir">RX</span><span class="log-time">00:14:16.204</span><span class="log-bytes">5 B</span><span class="log-fmt">HEX</span><span class="log-note">异常响应</span></div>
+                <div class="log-hex">01 86 02 <span class="crc">C3 A1</span></div>
+                <div class="log-text"><span class="bad">Modbus 异常码 02 · 非法数据地址</span> · 功能码 0x86 = 0x04 | 0x80</div>
+              </div>
+              <div class="log-item tx" data-kind="tx" data-risk="0" data-error="0" style="margin-bottom:2px">
+                <div class="log-meta"><span class="dir">TX</span><span class="log-time">00:14:22.318</span><span class="log-bytes">8 B</span><span class="log-fmt">HEX</span><span class="log-note">停止采样泵</span></div>
+                <div class="log-hex">01 06 00 0A 00 00 <span class="crc">A9 C8</span></div>
+                <div class="log-text"><span class="ok">CRC16-Modbus C8A9</span> · 写入单寄存器 · 采样泵使能 = 0</div>
+              </div>
+              <div class="card empty-card hide" id="detailEmpty" style="margin-top:4px;padding:20px 16px">
+                <div class="eic bg-gray"><i data-icon="search"></i></div>
+                <div class="et" style="font-size:14.5px">没有匹配的记录</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="bottom-bar">
+          <button class="btn btn-secondary auto" type="button" data-open-sheet="session-sheet"><i data-icon="edit"></i>现场信息</button>
+          <button class="btn btn-primary" type="button" data-open-sheet="export-sheet"><i data-icon="download"></i>导出日志</button>
+        </div>
+      </main>
+
+      <!-- 导出弹层 -->
+      <div class="sheet-layer" id="export-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="导出会话日志">
+          <div class="grabber"></div>
+          <div class="sheet-head">
+            <div class="sh-main"><div class="sheet-title">导出会话日志</div><div class="sheet-desc">S-20261229-004 · 采样泵控制器 · 126 帧（TX 42 / RX 84）</div></div>
+            <button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button>
+          </div>
+          <div class="sheet-body">
+            <div class="opt-row sel" data-format="json" role="button" tabindex="0">
+              <span class="or-ic bg-blue"><i data-icon="file-code"></i></span>
+              <span class="or-main"><span class="or-t">JSON · 结构化日志</span><span class="or-s" style="display:block">字段完整，便于程序处理</span></span>
+              <span class="radio"><i data-icon="check"></i></span>
+            </div>
+            <div class="opt-row" data-format="csv" role="button" tabindex="0">
+              <span class="or-ic bg-teal"><i data-icon="file-text"></i></span>
+              <span class="or-main"><span class="or-t">CSV · 表格日志</span><span class="or-s" style="display:block">UTF-8 · 适合 Excel / WPS</span></span>
+              <span class="radio"><i data-icon="check"></i></span>
+            </div>
+            <div class="opt-row" data-format="txt" role="button" tabindex="0">
+              <span class="or-ic bg-amber"><i data-icon="clipboard"></i></span>
+              <span class="or-main"><span class="or-t">TXT · 纯文本日志</span><span class="or-s" style="display:block">便于打印与粘贴</span></span>
+              <span class="radio"><i data-icon="check"></i></span>
+            </div>
+
+            <div class="section-label"><span>包含内容</span></div>
+            <div class="group">
+              <div class="row compact"><div class="row-main"><div class="row-title" style="font-size:13.5px">现场元信息</div><div class="row-sub">采样点、样本编号、操作人、备注</div></div><button class="switch" type="button" role="switch" aria-checked="true" id="expMetaSwitch" aria-label="包含现场元信息"></button></div>
+              <div class="row compact"><div class="row-main"><div class="row-title" style="font-size:13.5px">原始 HEX 与文本解码</div><div class="row-sub">关闭后仅导出时间与方向</div></div><button class="switch" type="button" role="switch" aria-checked="true" id="expRawSwitch" aria-label="包含原始字节"></button></div>
+            </div>
+
+            <div class="section-label"><span>格式预览</span><span class="dim" style="font-weight:500" id="exportFormatLabel">JSON · field-session/v1</span></div>
+            <pre class="code-block" id="exportPreview"></pre>
+
+          </div>
+          <div class="sheet-actions">
+            <button class="btn btn-secondary" type="button" id="shareBtn"><i data-icon="share"></i>分享</button>
+            <button class="btn btn-primary" type="button" id="exportBtn"><i data-icon="download"></i>导出到文件</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 现场信息弹层 -->
+      <div class="sheet-layer" id="session-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="编辑现场信息">
+          <div class="grabber"></div>
+          <div class="sheet-head"><div class="sh-main"><div class="sheet-title">现场信息</div></div><button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button></div>
+          <div class="sheet-body">
+            <div class="flex gap-8">
+              <div class="field flex-1"><label class="label" for="dsSite">采样点</label><input class="input" id="dsSite" value="取水口 2#"></div>
+              <div class="field flex-1"><label class="label" for="dsOperator">操作人</label><input class="input" id="dsOperator" value="陈工"></div>
+            </div>
+            <div class="field mt-8"><label class="label" for="dsSample">样本编号</label><input class="input mono" id="dsSample" value="S-20261229-004" spellcheck="false"></div>
+            <div class="field mt-8"><label class="label" for="dsNote">现场备注</label><textarea class="input" id="dsNote" rows="3" style="min-height:68px">下午巡检，进水浊度偏高，采样泵 1 档运行正常。</textarea></div>
+          </div>
+          <div class="sheet-actions"><button class="btn btn-secondary" type="button" data-close-sheet>取消</button><button class="btn btn-primary" type="button" id="dsSaveBtn"><i data-icon="check"></i>保存修改</button></div>
+        </div>
+      </div>
+
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/proto.js"></script>
+<script>
+(function(){
+  var $=function(id){ return document.getElementById(id); };
+  // ----- log filtering -----
+  var curFilter='all', curQuery='';
+  var items=Array.prototype.slice.call(document.querySelectorAll('#detailLogs .log-item'));
+  function applyFilter(){
+    var visible=0;
+    items.forEach(function(it){
+      var ok=true;
+      if(curFilter==='risk') ok=it.getAttribute('data-risk')==='1';
+      else if(curFilter==='error') ok=it.getAttribute('data-error')==='1';
+      else if(curFilter==='tx') ok=it.getAttribute('data-kind')==='tx';
+      else if(curFilter==='rx') ok=it.getAttribute('data-kind')==='rx';
+      if(ok && curQuery) ok=it.textContent.toLowerCase().indexOf(curQuery)>=0;
+      it.classList.toggle('hide', !ok); if(ok) visible++;
+    });
+    $('detailEmpty').classList.toggle('hide', visible!==0);
+    $('detailCount').textContent = (curFilter==='all' && !curQuery) ? '最近 9 条 / 126 帧' : '匹配 '+visible+' 条';
+  }
+  $('detailFilter').addEventListener('groupchange', function(e){ curFilter=e.detail.button.getAttribute('data-filter'); applyFilter(); });
+  $('detailSearch').addEventListener('input', function(){ curQuery=$('detailSearch').value.trim().toLowerCase(); applyFilter(); });
+
+  // ----- export formats -----
+  var previews = {
+    json: {
+      label: 'JSON · field-session/v1',
+      html: '<span class="c">{</span>\n  <span class="k">"schema"</span>: <span class="s">"field-session/v1"</span>,\n  <span class="k">"session_id"</span>: <span class="s">"ses_20261229_0012"</span>,\n  <span class="k">"sample_id"</span>: <span class="s">"S-20261229-004"</span>,\n  <span class="k">"site"</span>: <span class="s">"取水口 2#"</span>, <span class="k">"operator"</span>: <span class="s">"陈工"</span>,\n  <span class="k">"device"</span>: { <span class="k">"id"</span>: <span class="s">"dev_8f2a"</span>, <span class="k">"name"</span>: <span class="s">"采样泵控制器"</span>,\n              <span class="k">"mac"</span>: <span class="s">"98:D3:31:F5:2A:10"</span>, <span class="k">"transport"</span>: <span class="s">"SPP"</span> },\n  <span class="k">"frames"</span>: [\n    { <span class="k">"ts"</span>: <span class="s">"2026-12-29T00:14:09.420+08:00"</span>,\n      <span class="k">"dir"</span>: <span class="s">"TX"</span>, <span class="k">"hex"</span>: <span class="s">"01 06 00 0A 00 01 68 08"</span>,\n      <span class="k">"text"</span>: <span class="n">null</span>, <span class="k">"note"</span>: <span class="s">"启动采样泵 1 档"</span>, <span class="k">"risk"</span>: <span class="n">false</span> }\n  ]\n<span class="c">}</span>'
+    },
+    csv: {
+      label: 'CSV · UTF-8 with BOM',
+      html: 'timestamp,direction,device_id,device_name,mac,encoding,hex,text,note,risk,sample_id\n2026-12-29T00:14:03.102+08:00,TX,dev_8f2a,采样泵控制器,98:D3:31:F5:2A:10,HEX,01 04 00 00 00 02 71 CB,,读取浊度,false,S-20261229-004\n2026-12-29T00:14:03.165+08:00,RX,dev_8f2a,采样泵控制器,98:D3:31:F5:2A:10,HEX,01 04 04 00 F5 00 64 EA 5D,,浊度响应,false,S-20261229-004\n2026-12-29T00:14:12.771+08:00,TX,dev_8f2a,采样泵控制器,98:D3:31:F5:2A:10,HEX,01 06 00 0C 00 1E C9 C1,,开启加药阀 30 s,true,S-20261229-004'
+    },
+    txt: {
+      label: 'TXT · 纯文本',
+      html: '会话: S-20261229-004 | 采样点: 取水口 2# | 操作人: 陈工\n设备: 采样泵控制器 (SPP, 98:D3:31:F5:2A:10)\n时间: 2026-12-29 00:12:18 - 00:27:04 | 126 帧\n备注: 下午巡检，进水浊度偏高，采样泵 1 档运行正常。\n\n[00:14:03.102] TX 01 04 00 00 00 02 71 CB | 读取浊度\n[00:14:03.165] RX 01 04 04 00 F5 00 64 EA 5D | 浊度响应 (CRC OK)\n[00:14:12.771] TX 01 06 00 0C 00 1E C9 C1 | 高风险: 开启加药阀 30 s'
+    }
+  };
+  var curFormat='json';
+  function setFormat(f){
+    curFormat=f;
+    document.querySelectorAll('[data-format]').forEach(function(o){ o.classList.toggle('sel', o.getAttribute('data-format')===f); });
+    $('exportPreview').innerHTML=previews[f].html;
+    $('exportFormatLabel').textContent=previews[f].label;
+  }
+  document.querySelectorAll('[data-format]').forEach(function(o){
+    o.addEventListener('click', function(){ setFormat(o.getAttribute('data-format')); });
+    o.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setFormat(o.getAttribute('data-format')); } });
+  });
+  setFormat('json');
+  $('exportBtn').addEventListener('click', function(){ toast('原型演示：打开系统文件选择器（' + curFormat.toUpperCase() + '）'); });
+  $('shareBtn').addEventListener('click', function(){ toast('原型演示：调起系统分享面板'); });
+
+  // ----- session info edit -----
+  $('dsSaveBtn').addEventListener('click', function(){
+    var site=$('dsSite').value.trim()||'未填写采样点', sample=$('dsSample').value.trim()||'S-20261229-004', op=$('dsOperator').value.trim()||'未填写', note=$('dsNote').value.trim();
+    $('detailId').textContent=sample;
+    $('detailSample').textContent=sample;
+    $('detailOperator').textContent=op;
+    $('detailTitle').innerHTML='<span class="dev-icon spp" style="width:28px;height:28px;border-radius:9px"><i data-icon="bluetooth" class="ic-15"></i></span>采样泵控制器 · '+site.replace(/</g,'&lt;');
+    $('detailNote').textContent=note||'（无现场备注）';
+    hydrateIcons($('detailTitle'));
+    closeSheet($('session-sheet'));
+    toast('已保存');
+  });
+
+  if(QS.get('sheet')==='export') openSheet('export-sheet');
+  else if(QS.get('sheet')==='session') openSheet('session-sheet');
+})();
+</script>
+</body>
+</html>

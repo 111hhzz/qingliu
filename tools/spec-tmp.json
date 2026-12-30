@@ -1,0 +1,10 @@
+[
+  {
+    "name": "03-connect-ble",
+    "url": "http://127.0.0.1:8765/prototype/pages/03-connect.html?type=ble",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 0.6
+  }
+]

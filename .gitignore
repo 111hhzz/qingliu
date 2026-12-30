@@ -1,0 +1,29 @@
+# --- Build outputs / caches ---
+build/
+.gradle/
+.kotlin/
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+
+# --- Local config & secrets (never commit) ---
+local.properties
+keystore.properties
+*.jks
+*.keystore
+.env
+.env.*
+
+# --- Screenshots / logs / Python caches (not tracked) ---
+screenshots/
+*.log
+__pycache__/
+*.pyc
+*.pyo
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>扫描设备 · 清流串口原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/proto.css">
+</head>
+<body data-page="scan">
+<div class="stage">
+  <div class="bezel">
+    <div class="phone">
+      <div class="statusbar"><span class="time">00:18</span><span class="punch"></span><span class="sysicons"><i data-icon="signal" class="ic"></i><span class="batt"></span></span></div>
+
+      <main class="app">
+        <div class="topbar">
+          <a class="iconbtn" href="01-home.html" aria-label="返回设备页"><i data-icon="chevron-left"></i></a>
+          <div class="tb-title"><h1>扫描设备</h1></div>
+          <div class="tb-side"><button class="iconbtn ghost" type="button" data-open-sheet="filter-sheet" aria-label="扫描过滤"><i data-icon="sliders"></i></button></div>
+        </div>
+
+        <div class="page">
+          <!-- 蓝牙关闭状态 -->
+          <div id="stateOff" class="hide">
+            <div class="card empty-card">
+              <div class="eic bg-amber"><i data-icon="bluetooth-off"></i></div>
+              <div class="et">蓝牙未开启</div>
+              <div class="es">请先开启系统蓝牙</div>
+            </div>
+            <div class="sheet-actions" style="flex-direction:column;margin-top:14px">
+              <button class="btn btn-primary btn-block" type="button" id="btnEnableBt"><i data-icon="bluetooth"></i>开启蓝牙（系统弹窗）</button>
+              <a class="btn btn-secondary btn-block" href="02-scan.html"><i data-icon="refresh"></i>重新检测</a>
+            </div>
+          </div>
+
+          <!-- 权限被拒状态 -->
+          <div id="stateDenied" class="hide">
+            <div class="card empty-card">
+              <div class="eic bg-blue"><i data-icon="shield"></i></div>
+              <div class="et">需要“附近设备”权限</div>
+              <div class="es">用于扫描和连接蓝牙设备</div>
+            </div>
+            <div class="sheet-actions" style="flex-direction:column;margin-top:14px">
+              <button class="btn btn-primary btn-block" type="button" id="btnGrant"><i data-icon="shield-check"></i>去授权</button>
+              <a class="btn btn-secondary btn-block" href="13-privacy.html"><i data-icon="book"></i>查看权限说明</a>
+            </div>
+          </div>
+
+          <!-- 正常扫描视图 -->
+          <div id="scanMain">
+            <div class="scan-hero" id="scanHero">
+              <div class="radar" id="radar"><i data-icon="bluetooth" class="ic-26"></i></div>
+              <div class="flex-1 min-w-0">
+                <div class="sh-t" id="scanTitle">正在扫描附近设备…</div>
+                <div class="sh-s" id="scanSub">已扫描 6 秒</div>
+              </div>
+              <button class="sh-btn" type="button" id="scanToggle">停止</button>
+            </div>
+
+            <div class="chips-scroll mt-12" data-toggle-group data-filter-group>
+              <button class="chip active" type="button" data-filter="all">全部</button>
+              <button class="chip" type="button" data-filter="spp">经典 SPP</button>
+              <button class="chip" type="button" data-filter="ble">BLE UART</button>
+              <button class="chip" type="button" data-filter="paired">已配对</button>
+            </div>
+
+            <div class="flex items-center justify-between gap-8" style="margin:10px 4px 8px">
+              <div class="tiny dim" id="filterSummary">过滤条件：无</div>
+              <button class="link-blue tiny" type="button" data-open-sheet="filter-sheet">高级过滤</button>
+            </div>
+
+            <div id="resultsWrap">
+              <div class="flex items-center justify-between" style="margin:2px 4px 8px">
+                <div class="small semibold" id="resultCount">发现 5 台设备</div>
+              </div>
+
+              <div class="group scan-list" id="scanList">
+                <a class="row scan-row" href="03-connect.html" data-kind="spp" data-paired="true" data-name="采样泵控制器" data-mac="98:D3:31:F5:2A:10" data-service="">
+                  <div class="dev-icon spp"><i data-icon="bluetooth"></i></div>
+                  <div class="dev-body">
+                    <div class="dev-name"><span class="nm">采样泵控制器</span></div>
+                    <div class="dev-meta"><span class="mono">98:D3:31:F5:2A:10</span><span class="sep"></span><span>已配对</span></div>
+                  </div>
+                  <div class="rssi-wrap"><span class="rssi"><span class="signal s4"><i></i><i></i><i></i><i></i></span>-54</span><span class="tiny dim mono">dBm</span></div>
+                </a>
+                <a class="row scan-row" href="03-connect.html?type=ble" data-kind="ble" data-paired="true" data-name="水质采样器 BLE" data-mac="C4:7F:51:0A:9E:22" data-service="6E400001-B5A3-F393-E0A9-E50E24DCCA9E">
+                  <div class="dev-icon ble"><i data-icon="ble"></i></div>
+                  <div class="dev-body">
+                    <div class="dev-name"><span class="nm">水质采样器 BLE</span></div>
+                    <div class="dev-meta"><span class="mono">C4:7F:51:0A:9E:22</span><span class="sep"></span><span>已配对</span><span class="sep"></span><span>NUS</span></div>
+                  </div>
+                  <div class="rssi-wrap"><span class="rssi"><span class="signal s3"><i></i><i></i><i></i><i></i></span>-61</span><span class="tiny dim mono">dBm</span></div>
+                </a>
+                <a class="row scan-row" href="03-connect.html?type=ble" data-kind="ble" data-paired="false" data-name="NUS-UART-2F" data-mac="E1:9A:44:7C:02:2F" data-service="6E400001-B5A3-F393-E0A9-E50E24DCCA9E">
+                  <div class="dev-icon ble"><i data-icon="ble"></i></div>
+                  <div class="dev-body">
+                    <div class="dev-name"><span class="nm">NUS-UART-2F</span></div>
+                    <div class="dev-meta"><span class="mono">E1:9A:44:7C:02:2F</span><span class="sep"></span><span>可直连 · NUS</span></div>
+                  </div>
+                  <div class="rssi-wrap"><span class="rssi"><span class="signal s3"><i></i><i></i><i></i><i></i></span>-72</span><span class="tiny dim mono">dBm</span></div>
+                </a>
+                <a class="row scan-row" href="03-connect.html?pair=1" data-kind="spp" data-paired="false" data-name="HC-05 00:18" data-mac="00:18:E4:21:7B:0C" data-service="">
+                  <div class="dev-icon spp"><i data-icon="bluetooth"></i></div>
+                  <div class="dev-body">
+                    <div class="dev-name"><span class="nm">HC-05 00:18</span></div>
+                    <div class="dev-meta"><span class="mono">00:18:E4:21:7B:0C</span><span class="sep"></span><span>需系统配对</span></div>
+                  </div>
+                  <div class="rssi-wrap"><span class="rssi"><span class="signal s2"><i></i><i></i><i></i><i></i></span>-79</span><span class="tiny dim mono">dBm</span></div>
+                </a>
+                <a class="row scan-row" href="03-connect.html?type=ble" data-kind="ble" data-paired="false" data-name="HM-10" data-mac="D8:3A:DD:10:9B:6E" data-service="FFE0">
+                  <div class="dev-icon ble"><i data-icon="ble"></i></div>
+                  <div class="dev-body">
+                    <div class="dev-name"><span class="nm">HM-10</span></div>
+                    <div class="dev-meta"><span class="mono">D8:3A:DD:10:9B:6E</span><span class="sep"></span><span>未配对 · 自定义 FFE0</span></div>
+                  </div>
+                  <div class="rssi-wrap"><span class="rssi"><span class="signal s1"><i></i><i></i><i></i><i></i></span>-86</span><span class="tiny dim mono">dBm</span></div>
+                </a>
+                <div class="row" data-kind="unknown" data-paired="false" data-name="" data-mac="" data-service="">
+                  <div class="dev-icon gray"><i data-icon="help" class="ic"></i></div>
+                  <div class="dev-body">
+                    <div class="dev-name"><span class="nm dim">未命名设备</span><span class="tiny dim" style="font-weight:500">3 台</span></div>
+                    <div class="dev-meta"><span>已折叠</span></div>
+                  </div>
+                  <i data-icon="chevron-down" class="small-chev"></i>
+                </div>
+              </div>
+
+              <div id="filterEmpty" class="card empty-card hide" style="margin-top:4px;padding:20px 16px">
+                <div class="eic bg-gray"><i data-icon="filter"></i></div>
+                <div class="et" style="font-size:14.5px">没有符合条件的设备</div>
+                <button class="btn btn-soft btn-sm mt-10" type="button" id="clearFilter">清除过滤</button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 扫描为空状态 -->
+          <div id="stateEmpty" class="hide">
+            <div class="card empty-card">
+              <div class="eic bg-gray"><i data-icon="radar-none"></i></div>
+              <div class="et">没有发现设备</div>
+            </div>
+            <div class="group mt-12" style="padding:4px 14px">
+              <div class="flex gap-10 items-center" style="padding:10px 0"><span class="step-no">1</span><div class="small">设备已上电，1 米以内</div></div>
+              <div class="flex gap-10 items-center" style="padding:10px 0;border-top:1px solid var(--line-2)"><span class="step-no">2</span><div class="small">经典蓝牙先在系统设置配对</div></div>
+              <div class="flex gap-10 items-center" style="padding:10px 0;border-top:1px solid var(--line-2)"><span class="step-no">3</span><div class="small">BLE 处于广播状态；非 NUS 需 Service UUID</div></div>
+            </div>
+            <div class="sheet-actions" style="flex-direction:column;margin-top:14px">
+              <button class="btn btn-primary btn-block" type="button" id="btnRescanEmpty"><i data-icon="refresh"></i>重新扫描</button>
+              <a class="btn btn-secondary btn-block" href="03-connect.html"><i data-icon="link"></i>手动输入 MAC / UUID 连接</a>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- 过滤弹层 -->
+      <div class="sheet-layer" id="filter-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="扫描过滤">
+          <div class="grabber"></div>
+          <div class="sheet-head">
+            <div class="sh-main"><div class="sheet-title">扫描过滤</div><div class="sheet-desc">多个条件同时生效，留空不过滤</div></div>
+            <button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button>
+          </div>
+          <div class="sheet-body">
+            <div class="field"><label class="label" for="fName">设备名称包含</label><input class="input" id="fName" placeholder="例如 HC-05 或 NUS" autocomplete="off"></div>
+            <div class="field mt-8"><label class="label" for="fMac">MAC 地址前缀</label><input class="input mono" id="fMac" placeholder="例如 98:D3:31" autocomplete="off" spellcheck="false"></div>
+            <div class="field mt-8"><label class="label" for="fUuid">服务 UUID / 短 UUID</label><input class="input mono" id="fUuid" placeholder="例如 6E400001 或 FFE0" autocomplete="off" spellcheck="false"></div>
+          </div>
+          <div class="sheet-actions">
+            <button class="btn btn-secondary" type="button" id="resetFilter">重置</button>
+            <button class="btn btn-primary" type="button" id="applyFilter">应用过滤</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/proto.js"></script>
+<script>
+(function(){
+  var state = QS.get('state') || 'scanning';
+  var scanMain = document.getElementById('scanMain');
+  var stateOff = document.getElementById('stateOff');
+  var stateDenied = document.getElementById('stateDenied');
+  var stateEmpty = document.getElementById('stateEmpty');
+  var scanning = true, elapsed = 6, timer = null;
+
+  function showOnly(which){
+    document.querySelectorAll('.scan-row').forEach(function(r){ r.classList.toggle('hide', which !== 'scan'); });
+    stateOff.classList.toggle('hide', which !== 'off');
+    stateDenied.classList.toggle('hide', which !== 'denied');
+    stateEmpty.classList.toggle('hide', which !== 'empty');
+    if (which !== 'off' && which !== 'denied') scanMain.classList.remove('hide');
+    else scanMain.classList.add('hide');
+    if (which === 'empty') { scanMain.classList.add('hide'); stateEmpty.classList.remove('hide'); }
+    if (which === 'scan') { scanMain.classList.remove('hide'); stateEmpty.classList.add('hide'); }
+  }
+
+  // initial UI state according to ?state=
+  if (state === 'bt-off') { document.getElementById('scanMain').classList.add('hide'); stateOff.classList.remove('hide'); }
+  else if (state === 'denied') { document.getElementById('scanMain').classList.add('hide'); stateDenied.classList.remove('hide'); }
+  else if (state === 'empty') { document.getElementById('stateEmpty').classList.remove('hide'); scanMain.classList.add('hide'); }
+  else { document.getElementById('scanMain').classList.remove('hide'); }
+
+  var scanTitle = document.getElementById('scanTitle');
+  var scanSub = document.getElementById('scanSub');
+  var radar = document.getElementById('radar');
+  var scanToggle = document.getElementById('scanToggle');
+  var baseSub = '已扫描 ';
+  function renderScanned(){
+    if (scanning) {
+      scanTitle.textContent = '正在扫描附近设备…';
+      scanSub.textContent = baseSub + elapsed + ' 秒';
+      radar.classList.remove('stopped');
+      scanToggle.textContent = '停止';
+    } else {
+      scanTitle.textContent = '扫描已停止';
+      scanSub.textContent = '发现 5 台设备 · 可重新开始扫描';
+      radar.classList.add('stopped');
+      scanToggle.textContent = '重新扫描';
+    }
+  }
+  function startTimer(){
+    clearInterval(timer);
+    timer = setInterval(function(){
+      if (scanning) { elapsed += 1; scanSub.textContent = baseSub + elapsed + ' 秒'; }
+    }, 1000);
+  }
+  renderScanned(); startTimer();
+  scanToggle.addEventListener('click', function(){
+    scanning = !scanning;
+    if (scanning) elapsed = 0;
+    renderScanned();
+  });
+  function resumeScan(){
+    stateOff.classList.add('hide'); stateDenied.classList.add('hide'); stateEmpty.classList.add('hide'); scanMain.classList.remove('hide');
+    scanning = true; elapsed = 0; renderScanned(); startTimer();
+  }
+  document.getElementById('btnEnableBt').addEventListener('click', function(){ resumeScan(); toast('蓝牙已开启 · 继续扫描'); });
+  document.getElementById('btnGrant').addEventListener('click', function(){ resumeScan(); toast('已获得“附近设备”权限 · 继续扫描'); });
+  document.getElementById('btnRescanEmpty').addEventListener('click', function(){ resumeScan(); });
+
+  // filtering
+  var currentType = 'all';
+  var filters = { name: '', mac: '', uuid: '' };
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.scan-row'));
+  var unknownRow = document.querySelector('.row[data-kind="unknown"]');
+  function applyVisibility(){
+    var visible = 0;
+    rows.forEach(function(r){
+      var ok = true;
+      var kind = r.getAttribute('data-kind'), paired = r.getAttribute('data-paired') === 'true';
+      var name = (r.getAttribute('data-name') || '').toLowerCase();
+      var mac = (r.getAttribute('data-mac') || '').toLowerCase();
+      var svc = (r.getAttribute('data-service') || '').toLowerCase();
+      if (currentType === 'spp') ok = ok && kind === 'spp';
+      else if (currentType === 'ble') ok = ok && kind === 'ble';
+      else if (currentType === 'paired') ok = ok && paired;
+      if (filters.name) ok = ok && name.indexOf(filters.name) >= 0;
+      if (filters.mac) ok = ok && mac.indexOf(filters.mac) >= 0;
+      if (filters.uuid) ok = ok && svc.indexOf(filters.uuid) >= 0;
+      r.classList.toggle('hide', !ok);
+      if (ok) visible += 1;
+    });
+    var noExtra = currentType !== 'all' || filters.name || filters.mac || filters.uuid;
+    if (unknownRow) unknownRow.classList.toggle('hide', !!noExtra);
+    document.getElementById('resultCount').textContent = '发现 ' + visible + ' 台设备' + (noExtra ? '' : ' · 另有 3 台未命名');
+    document.getElementById('filterEmpty').classList.toggle('hide', visible !== 0);
+    var summary = [];
+    if (filters.name) summary.push('名称“' + filters.name + '”');
+    if (filters.mac) summary.push('MAC ' + filters.mac.toUpperCase());
+    if (filters.uuid) summary.push('UUID ' + filters.uuid.toUpperCase());
+    document.getElementById('filterSummary').textContent = '过滤条件：' + (summary.length ? summary.join(' · ') : '无');
+  }
+  var filterGroup = document.querySelector('[data-filter-group]');
+  filterGroup.addEventListener('groupchange', function(e){
+    currentType = e.detail.button.getAttribute('data-filter');
+    applyVisibility();
+  });
+  document.getElementById('applyFilter').addEventListener('click', function(){
+    filters.name = document.getElementById('fName').value.trim().toLowerCase();
+    filters.mac = document.getElementById('fMac').value.trim().toLowerCase().replace(/-/g, ':');
+    filters.uuid = document.getElementById('fUuid').value.trim().toLowerCase();
+    applyVisibility();
+    closeSheet(document.getElementById('filter-sheet'));
+    toast('过滤条件已应用');
+  });
+  function clearAll(){
+    filters = { name: '', mac: '', uuid: '' };
+    document.getElementById('fName').value = ''; document.getElementById('fMac').value = ''; document.getElementById('fUuid').value = '';
+    currentType = 'all';
+    filterGroup.querySelectorAll('button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-filter') === 'all'); });
+    applyVisibility();
+  }
+  document.getElementById('resetFilter').addEventListener('click', clearAll);
+  document.getElementById('clearFilter').addEventListener('click', clearAll);
+  applyVisibility();
+  if (QS.get('sheet') && document.getElementById(QS.get('sheet'))) openSheet(QS.get('sheet'));
+})();
+</script>
+</body>
+</html>

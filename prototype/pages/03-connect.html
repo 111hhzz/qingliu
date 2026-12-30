@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>连接设备 · 清流串口原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/proto.css">
+</head>
+<body data-page="connect">
+<div class="stage">
+  <div class="bezel">
+    <div class="phone">
+      <div class="statusbar"><span class="time">00:18</span><span class="punch"></span><span class="sysicons"><i data-icon="signal" class="ic"></i><span class="batt"></span></span></div>
+
+      <main class="app no-scroll">
+        <div class="topbar">
+          <a class="iconbtn" href="02-scan.html" aria-label="返回扫描"><i data-icon="chevron-left"></i></a>
+          <div class="tb-title"><h1>连接设备</h1></div>
+          <div class="tb-side"><a class="iconbtn ghost" href="11-device-profile.html" aria-label="打开设备档案"><i data-icon="book"></i></a></div>
+        </div>
+
+        <div class="scroll-body">
+          <div class="page">
+            <div id="pairNotice" class="notice amber mb-10 hide">
+              <i data-icon="info"></i>
+              <div><b>该设备尚未配对。</b>连接时由系统弹窗完成配对。</div>
+            </div>
+
+            <div class="card tight" style="display:flex;align-items:center;gap:12px;padding:11px 12px">
+              <div class="dev-icon spp" id="devIcon"><i data-icon="bluetooth"></i></div>
+              <div class="flex-1 min-w-0">
+                <div class="dev-name"><span class="nm" id="devName">采样泵控制器</span><span class="badge green" id="devBadge"><i data-icon="check"></i>已配对</span></div>
+                <div class="dev-meta"><span class="mono" id="devMac">98:D3:31:F5:2A:10</span><span class="sep"></span><span id="devLast">今天 00:12</span></div>
+              </div>
+              <button class="iconbtn ghost" type="button" id="favBtn" aria-label="收藏设备"><i data-icon="star" class="star-on"></i></button>
+            </div>
+
+            <div class="section-label"><span>链路类型</span></div>
+            <div class="seg" data-toggle-group id="typeSeg">
+              <button type="button" class="active" data-type="spp"><i data-icon="bluetooth"></i>经典 SPP</button>
+              <button type="button" data-type="ble"><i data-icon="ble"></i>BLE UART</button>
+            </div>
+
+            <!-- SPP 配置 -->
+            <div id="panelSpp" class="mt-12">
+              <div class="card" style="padding:13px 14px">
+                <div class="flex items-center justify-between gap-8 mb-6">
+                  <div class="row-title" style="font-size:13.5px">RFCOMM 服务 UUID</div>
+                  <button class="link-blue tiny" type="button" id="resetSppUuid">恢复默认</button>
+                </div>
+                <div class="field flat" style="padding:9px 11px">
+                  <textarea class="input uuid-box" id="sppUuid" rows="2" spellcheck="false" aria-label="SPP 服务 UUID">00001101-0000-1000-8000-00805F9B34FB</textarea>
+                </div>
+              </div>
+
+              <div class="group mt-10">
+                <div class="row">
+                  <span class="row-icon bg-blue"><i data-icon="timer"></i></span>
+                  <div class="row-main"><div class="row-title">连接超时</div></div>
+                  <input class="inline-input mono" type="number" min="3" max="30" value="8" aria-label="连接超时秒数" style="max-width:56px">
+                  <span class="tiny dim">秒</span>
+                </div>
+                <div class="row">
+                  <span class="row-icon bg-teal"><i data-icon="refresh"></i></span>
+                  <div class="row-main"><div class="row-title">断线自动重连</div><div class="row-sub">最多 3 次 · 不重发指令</div></div>
+                  <button class="switch" type="button" role="switch" aria-checked="true" aria-label="断线自动重连"></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- BLE 配置 -->
+            <div id="panelBle" class="mt-12 hide">
+              <div class="card" style="padding:13px 14px">
+                <div class="flex items-center justify-between gap-8 mb-8">
+                  <span class="row-title" style="font-size:13.5px">GATT 串口配置</span>
+                  <button class="link-blue tiny" type="button" id="fillNus">填入 NUS 默认</button>
+                </div>
+
+                <label class="label" style="font-size:11.5px;font-weight:650;color:var(--ink-3);display:block;margin-bottom:4px" for="bleService">Service UUID</label>
+                <div class="field flat" style="padding:8px 10px"><textarea class="input uuid-box" id="bleService" rows="2" spellcheck="false">6E400001-B5A3-F393-E0A9-E50E24DCCA9E</textarea></div>
+
+                <label class="label" style="font-size:11.5px;font-weight:650;color:var(--ink-3);display:block;margin:9px 0 4px" for="bleRx">RX · 写入特征（手机 → 设备）</label>
+                <div class="field flat" style="padding:8px 10px"><textarea class="input uuid-box" id="bleRx" rows="2" spellcheck="false">6E400002-B5A3-F393-E0A9-E50E24DCCA9E</textarea></div>
+
+                <label class="label" style="font-size:11.5px;font-weight:650;color:var(--ink-3);display:block;margin:9px 0 4px" for="bleTx">TX · 通知特征（设备 → 手机）</label>
+                <div class="field flat" style="padding:8px 10px"><textarea class="input uuid-box" id="bleTx" rows="2" spellcheck="false">6E400003-B5A3-F393-E0A9-E50E24DCCA9E</textarea></div>
+              </div>
+
+              <div class="group mt-10">
+                <div class="row" style="display:block;padding:12px 14px">
+                  <div class="flex items-center gap-12">
+                    <span class="row-icon bg-teal"><i data-icon="send"></i></span>
+                    <div class="row-main"><div class="row-title">写入方式</div><div class="row-sub" id="writeTypeHint">设备逐包回执（默认）</div></div>
+                  </div>
+                  <div class="seg compact mt-10" data-toggle-group id="writeSeg" style="background:var(--surface-3)">
+                    <button type="button" class="active" data-value="response">With Response</button>
+                    <button type="button" data-value="noresponse">Without Response</button>
+                  </div>
+                </div>
+                <div class="row">
+                  <span class="row-icon bg-violet"><i data-icon="layers"></i></span>
+                  <div class="row-main"><div class="row-title">请求 MTU</div></div>
+                  <input class="inline-input mono" id="bleMtu" type="number" min="23" max="517" value="247" aria-label="请求 MTU" style="max-width:56px">
+                  <span class="tiny dim">B</span>
+                </div>
+                <div class="row">
+                  <span class="row-icon bg-blue"><i data-icon="refresh"></i></span>
+                  <div class="row-main"><div class="row-title">断线自动重连</div></div>
+                  <button class="switch" type="button" role="switch" aria-checked="true" aria-label="BLE 断线自动重连"></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-label"><span>连接选项</span></div>
+            <div class="group">
+              <div class="row">
+                <span class="row-icon bg-blue"><i data-icon="save"></i></span>
+                <div class="row-main"><div class="row-title">保存为设备档案</div></div>
+                <button class="switch" type="button" role="switch" aria-checked="true" aria-label="保存为设备档案"></button>
+              </div>
+              <div class="row">
+                <span class="row-icon bg-teal"><i data-icon="terminal"></i></span>
+                <div class="row-main"><div class="row-title">连接后自动进入终端</div></div>
+                <button class="switch" type="button" role="switch" aria-checked="true" aria-label="连接后自动进入终端"></button>
+              </div>
+              <div class="row">
+                <span class="row-icon bg-gray"><i data-icon="shield"></i></span>
+                <div class="row-main"><div class="row-title">连接后自动发送指令</div></div>
+                <span class="tiny dim" style="font-weight:600">始终关闭</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="bottom-bar" style="flex-direction:column;align-items:stretch;gap:7px">
+          <div id="connectingBox" class="hide">
+            <div class="notice blue" style="padding:9px 12px;border-radius:10px">
+              <span class="spinner"></span>
+              <div id="connectingText"><b>正在连接…</b> 建立 RFCOMM 通道</div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block btn-lg" type="button" id="connectBtn"><i data-icon="link"></i><span>连接并进入终端</span></button>
+        </div>
+      </main>
+
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/proto.js"></script>
+<script>
+(function(){
+  var DEV = {
+    spp: { name: '采样泵控制器', mac: '98:D3:31:F5:2A:10', cls: 'spp', icon: 'bluetooth', last: '今天 00:12' },
+    ble: { name: '水质采样器 BLE', mac: 'C4:7F:51:0A:9E:22', cls: 'ble', icon: 'ble', last: '12-28 16:20' }
+  };
+  var mode = QS.get('type') === 'ble' ? 'ble' : 'spp';
+  var pair = QS.get('pair') === '1';
+  var devIcon = document.getElementById('devIcon');
+  var typeSeg = document.getElementById('typeSeg');
+  var panelSpp = document.getElementById('panelSpp');
+  var panelBle = document.getElementById('panelBle');
+
+  function renderDevice(){
+    var d = DEV[mode];
+    if (pair) { d = { name: 'HC-05 00:18', mac: '00:18:E4:21:7B:0C', cls: 'spp', icon: 'bluetooth', last: '附近发现 · 未配对' }; }
+    devIcon.className = 'dev-icon ' + d.cls;
+    devIcon.innerHTML = '<i data-icon="' + d.icon + '"></i>';
+    hydrateIcons(devIcon);
+    document.getElementById('devName').textContent = d.name;
+    document.getElementById('devMac').textContent = d.mac;
+    document.getElementById('devLast').textContent = d.last;
+    var badge = document.getElementById('devBadge');
+    if (pair) { badge.className = 'badge amber'; badge.textContent = '未配对'; }
+    else { badge.className = 'badge green'; badge.innerHTML = '<i data-icon="check"></i>已配对'; hydrateIcons(badge); }
+    panelSpp.classList.toggle('hide', mode !== 'spp');
+    panelBle.classList.toggle('hide', mode !== 'ble');
+    typeSeg.querySelectorAll('button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-type') === mode); });
+    document.querySelector('#connectBtn span').textContent = pair ? '配对并连接' : (mode === 'ble' ? '连接 BLE 并进入终端' : '连接并进入终端');
+    document.getElementById('pairNotice').classList.toggle('hide', !pair);
+    document.getElementById('connectingBox').classList.add('hide');
+  }
+  renderDevice();
+
+  typeSeg.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-type]');
+    if (!b) return;
+    mode = b.getAttribute('data-type');
+    pair = false;
+    renderDevice();
+  });
+
+  document.getElementById('resetSppUuid').addEventListener('click', function(){
+    document.getElementById('sppUuid').value = '00001101-0000-1000-8000-00805F9B34FB';
+    toast('已恢复默认 SPP UUID');
+  });
+  document.getElementById('fillNus').addEventListener('click', function(){
+    document.getElementById('bleService').value = '6E400001-B5A3-F393-E0A9-E50E24DCCA9E';
+    document.getElementById('bleRx').value = '6E400002-B5A3-F393-E0A9-E50E24DCCA9E';
+    document.getElementById('bleTx').value = '6E400003-B5A3-F393-E0A9-E50E24DCCA9E';
+    toast('已填入 Nordic UART Service 默认 UUID');
+  });
+  var writeSeg = document.getElementById('writeSeg');
+  writeSeg.addEventListener('groupchange', function(e){
+    var v = e.detail.value;
+    document.getElementById('writeTypeHint').textContent = v === 'response' ? '设备逐包回执（默认）' : '更高吞吐，无逐包回执';
+  });
+  var favBtn = document.getElementById('favBtn');
+  favBtn.addEventListener('click', function(){
+    var on = favBtn.querySelector('svg').classList.toggle('star-on');
+    toast(on ? '已收藏为常用设备' : '已取消收藏');
+  });
+
+  var btn = document.getElementById('connectBtn');
+  var box = document.getElementById('connectingBox');
+  var connecting = false;
+  function setConnecting(noRedirect){
+    if (connecting) return;
+    connecting = true;
+    btn.disabled = true;
+    btn.querySelector('span').textContent = mode === 'ble' ? '正在连接并发现服务…' : '正在连接…';
+    box.classList.remove('hide');
+    document.getElementById('connectingText').innerHTML = mode === 'ble'
+      ? '<b>正在连接…</b> 发现服务 → 订阅通知 → 协商 MTU'
+      : '<b>正在连接…</b> 建立 RFCOMM 通道';
+    if (noRedirect) return;
+    setTimeout(function(){ location.href = '04-terminal.html'; }, 1400);
+  }
+  btn.addEventListener('click', function(){
+    if (pair) { toast('系统配对弹窗：演示中直接继续连接'); }
+    setConnecting(false);
+  });
+  if (QS.get('state') === 'connecting') setConnecting(true);
+})();
+</script>
+</body>
+</html>

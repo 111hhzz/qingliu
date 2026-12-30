@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>设置 · 清流串口原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/proto.css">
+</head>
+<body data-page="settings">
+<div class="stage">
+  <div class="bezel">
+    <div class="phone">
+      <div class="statusbar"><span class="time">00:18</span><span class="punch"></span><span class="sysicons"><i data-icon="signal" class="ic"></i><span class="batt"></span></span></div>
+
+      <main class="app">
+        <div class="page">
+          <div class="page-head">
+            <div><div class="h1">设置</div></div>
+            <div class="head-actions">
+              <a class="iconbtn soft" href="13-privacy.html" aria-label="隐私与权限说明"><i data-icon="shield-check"></i></a>
+            </div>
+          </div>
+
+          <a class="card" href="13-privacy.html" style="display:flex;align-items:center;gap:12px;padding:13px 14px;background:linear-gradient(135deg,#ecfaf6,#f2f7ff);border-color:rgba(10,148,134,.16)">
+            <span class="row-icon bg-teal" style="width:38px;height:38px;border-radius:10px"><i data-icon="lock" class="ic-20"></i></span>
+            <span class="flex-1 min-w-0">
+              <span class="h3" style="display:block;font-size:15px">隐私与权限</span>
+            </span>
+            <i data-icon="chevron-right" class="ic-18" style="color:var(--teal)"></i>
+          </a>
+
+          <div class="section-label"><span>权限与设备状态</span></div>
+          <div class="group">
+            <button class="row" type="button" data-sys="应用权限设置">
+              <span class="row-icon bg-blue"><i data-icon="bluetooth"></i></span>
+              <div class="row-main"><div class="row-title">附近设备权限</div><div class="row-sub">扫描并连接蓝牙</div></div>
+              <span class="tiny text-green" style="font-weight:650;display:inline-flex;align-items:center;gap:3px"><i data-icon="check" class="ic ic-12"></i>已允许</span>
+              <i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <button class="row" type="button" data-sys="通知权限设置">
+              <span class="row-icon bg-violet"><i data-icon="info"></i></span>
+              <div class="row-main"><div class="row-title">通知权限</div><div class="row-sub">连接期间显示设备与断线提醒</div></div>
+              <span class="tiny text-green" style="font-weight:650;display:inline-flex;align-items:center;gap:3px"><i data-icon="check" class="ic ic-12"></i>已允许</span>
+              <i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <div class="row">
+              <span class="row-icon bg-teal"><i data-icon="bluetooth"></i></span>
+              <div class="row-main"><div class="row-title">系统蓝牙</div></div>
+              <span class="tiny text-green" style="font-weight:650;display:inline-flex;align-items:center;gap:3px"><i data-icon="check" class="ic ic-12"></i>已开启</span>
+              <i data-icon="chevron-right" class="chev" style="visibility:hidden" aria-hidden="true"></i>
+            </div>
+            <button class="row" type="button" data-sys="系统电池优化 / 省电策略设置">
+              <span class="row-icon bg-amber"><i data-icon="shield"></i></span>
+              <div class="row-main"><div class="row-title">后台保活自检</div></div>
+              <span class="tiny" style="font-weight:650;color:var(--amber-2)">建议检查</span>
+              <i data-icon="chevron-right" class="chev"></i>
+            </button>
+          </div>
+
+          <div class="section-label"><span>连接与保活</span></div>
+          <div class="group">
+            <div class="row">
+              <span class="row-icon bg-blue"><i data-icon="refresh"></i></span>
+              <div class="row-main"><div class="row-title">断线自动重连</div><div class="row-sub">不自动重发指令</div></div>
+              <button class="switch" type="button" role="switch" aria-checked="true" data-switch-name="断线自动重连" aria-label="断线自动重连"></button>
+            </div>
+            <div class="row">
+              <span class="row-icon bg-teal"><i data-icon="shield-check"></i></span>
+              <div class="row-main"><div class="row-title">前台服务保活</div></div>
+              <button class="switch" type="button" role="switch" aria-checked="true" data-switch-name="前台服务保活" aria-label="前台服务保活"></button>
+            </div>
+            <div class="row">
+              <span class="row-icon bg-gray"><i data-icon="timer"></i></span>
+              <div class="row-main"><div class="row-title">重连退避</div><div class="row-sub">最多 3 次 · 手动重连不受限</div></div>
+              <span class="row-value">1 / 2 / 4 秒</span>
+            </div>
+          </div>
+
+          <div class="section-label"><span>发送默认值</span></div>
+          <div class="group">
+            <div class="row">
+              <span class="row-icon bg-blue"><i data-icon="eye"></i></span>
+              <div class="row-main"><div class="row-title">普通指令发送前预览</div></div>
+              <button class="switch" type="button" role="switch" aria-checked="true" data-switch-name="普通指令发送前预览" aria-label="普通指令发送前预览"></button>
+            </div>
+            <button class="row" type="button" data-picker="inputMode">
+              <span class="row-icon bg-blue"><i data-icon="hash"></i></span>
+              <div class="row-main"><div class="row-title">默认输入模式</div></div>
+              <span class="row-value">HEX</span><i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <button class="row" type="button" data-picker="encoding">
+              <span class="row-icon bg-teal"><i data-icon="file-text"></i></span>
+              <div class="row-main"><div class="row-title">默认显示编码</div></div>
+              <span class="row-value">自动 · HEX + 文本</span><i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <button class="row" type="button" data-picker="crc">
+              <span class="row-icon bg-amber"><i data-icon="shield-check"></i></span>
+              <div class="row-main"><div class="row-title">默认追加校验</div></div>
+              <span class="row-value">CRC16-Modbus</span><i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <button class="row" type="button" data-picker="gap">
+              <span class="row-icon bg-violet"><i data-icon="timer"></i></span>
+              <div class="row-main"><div class="row-title">最小发送间隔</div></div>
+              <span class="row-value">100 ms</span><i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <div class="row">
+              <span class="row-icon bg-red"><i data-icon="shield"></i></span>
+              <div class="row-main"><div class="row-title">高风险二次确认</div><div class="row-sub">每次按住确认</div></div>
+              <span class="tiny text-red" style="font-weight:650;display:inline-flex;align-items:center;gap:3px"><i data-icon="lock" class="ic ic-12"></i>始终开启</span>
+            </div>
+          </div>
+
+          <div class="section-label"><span>日志与存储</span></div>
+          <div class="group">
+            <button class="row" type="button" data-picker="retention">
+              <span class="row-icon bg-teal"><i data-icon="history"></i></span>
+              <div class="row-main"><div class="row-title">自动清理</div></div>
+              <span class="row-value">30 天 / 200 个会话</span><i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <div class="row">
+              <span class="row-icon bg-gray"><i data-icon="folder"></i></span>
+              <div class="row-main"><div class="row-title">当前占用</div></div>
+              <span class="row-value mono">18.4 MB</span>
+            </div>
+            <button class="row" type="button" data-io="导出配置（JSON）">
+              <span class="row-icon bg-blue"><i data-icon="download"></i></span>
+              <div class="row-main"><div class="row-title">导出配置（JSON）</div><div class="row-sub">档案、命令与默认值，不含日志</div></div>
+              <i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <button class="row" type="button" data-io="导入配置（JSON）">
+              <span class="row-icon bg-teal"><i data-icon="upload"></i></span>
+              <div class="row-main"><div class="row-title">导入配置（JSON）</div><div class="row-sub">导入前预览，不自动发送命令</div></div>
+              <i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <button class="row" type="button" data-open-sheet="clear-all-dialog">
+              <span class="row-icon bg-red"><i data-icon="trash"></i></span>
+              <div class="row-main"><div class="row-title text-red">清空全部日志</div></div>
+              <i data-icon="chevron-right" class="chev"></i>
+            </button>
+          </div>
+
+          <div class="section-label"><span>外观与关于</span></div>
+          <div class="group">
+            <button class="row" type="button" data-picker="theme">
+              <span class="row-icon bg-violet"><i data-icon="eye"></i></span>
+              <div class="row-main"><div class="row-title">主题</div></div>
+              <span class="row-value">跟随系统</span><i data-icon="chevron-right" class="chev"></i>
+            </button>
+            <a class="row" href="13-privacy.html#licenses">
+              <span class="row-icon bg-gray"><i data-icon="book"></i></span>
+              <div class="row-main"><div class="row-title">开源许可</div></div>
+              <i data-icon="chevron-right" class="chev"></i>
+            </a>
+            <div class="row">
+              <span class="row-icon bg-gray"><i data-icon="info"></i></span>
+              <div class="row-main"><div class="row-title">版本</div></div>
+              <span class="row-value mono" style="font-size:12px">1.0.0 (100)</span>
+            </div>
+          </div>
+
+        </div>
+      </main>
+
+      <nav class="bottom-tabs" aria-label="主导航">
+        <a class="tab" href="01-home.html"><span class="tab-ic"><i data-icon="bluetooth"></i></span><span>设备</span></a>
+        <a class="tab" href="09-logs.html"><span class="tab-ic"><i data-icon="history"></i></span><span>记录</span></a>
+        <a class="tab" href="08-protocol-tools.html"><span class="tab-ic"><i data-icon="sliders"></i></span><span>工具</span></a>
+        <a class="tab active" href="12-settings.html"><span class="tab-ic"><i data-icon="settings"></i></span><span>设置</span></a>
+      </nav>
+
+      <!-- 通用选择弹层 -->
+      <div class="sheet-layer" id="picker-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="选择设置值">
+          <div class="grabber"></div>
+          <div class="sheet-head"><div class="sh-main"><div class="sheet-title" id="pickerTitle">选择</div><div class="sheet-desc" id="pickerDesc"></div></div><button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button></div>
+          <div class="sheet-body" id="pickerBody"></div>
+        </div>
+      </div>
+
+      <!-- 清空全部日志确认 -->
+      <div class="sheet-layer dialog" id="clear-all-dialog" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="alertdialog" aria-modal="true" aria-label="清空全部日志">
+          <div class="dialog-ic bg-red"><i data-icon="trash"></i></div>
+          <div class="dialog-title">清空全部会话日志？</div>
+          <div class="dialog-desc">将删除 <b>126 个会话</b>及其收发记录（约 18.4 MB）。<b>设备档案、快捷命令与设置会保留。</b>不可撤销。</div>
+          <div class="dialog-actions"><button class="btn btn-secondary" type="button" data-close-sheet>取消</button><button class="btn btn-danger" type="button" id="clearAllBtn">清空全部日志</button></div>
+        </div>
+      </div>
+
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/proto.js"></script>
+<script>
+(function(){
+  var $=function(id){ return document.getElementById(id); };
+  var PICKERS = {
+    inputMode: { title:'默认输入模式', desc:'新设备与新会话的默认输入方式', options:[
+      { label:'HEX', desc:'十六进制字节' },
+      { label:'文本', desc:'按编码与行结束符发送' }
+    ]},
+    encoding: { title:'默认显示编码', desc:'日志的主显示方式', options:[
+      { label:'自动 · HEX + 文本', desc:'HEX 为主，附文本解码' },
+      { label:'仅 HEX', desc:'仅原始十六进制' },
+      { label:'UTF-8', desc:'按 UTF-8 解码' },
+      { label:'ASCII', desc:'按 ASCII 解码' },
+      { label:'GBK', desc:'按 GBK 解码' }
+    ]},
+    crc: { title:'默认追加校验', desc:'新设备档案的初始值', options:[
+      { label:'无', desc:'不追加校验' },
+      { label:'CRC16-Modbus', desc:'多项式 0xA001，初值 0xFFFF，小端' },
+      { label:'CRC8', desc:'CRC-8/ATM · poly 0x07，初值 0x00' },
+      { label:'XOR', desc:'逐字节异或' },
+      { label:'累加和', desc:'逐字节求和' }
+    ]},
+    gap: { title:'最小发送间隔', desc:'两次写入之间的最小间隔', options:[
+      { label:'50 ms', desc:'需确认设备能承受高速写入' },
+      { label:'100 ms', desc:'默认，适合多数蓝牙串口设备' },
+      { label:'200 ms', desc:'适合低速单片机或继电器设备' },
+      { label:'500 ms', desc:'适合老旧的 9600 bps 设备' }
+    ]},
+    retention: { title:'日志自动清理', desc:'达上限时清理最旧的已结束会话', options:[
+      { label:'7 天 / 50 个会话', desc:'占用最小' },
+      { label:'30 天 / 200 个会话', desc:'默认' },
+      { label:'90 天 / 500 个会话', desc:'约 40–60 MB' },
+      { label:'不自动清理（手动管理）', desc:'全部手动删除' }
+    ]},
+    theme: { title:'主题', desc:'MIUIX 支持深色；原型仅展示浅色', options:[
+      { label:'跟随系统', desc:'跟随系统深浅色' },
+      { label:'浅色', desc:'明亮环境更清晰' },
+      { label:'深色', desc:'夜间降低亮度' }
+    ]}
+  };
+  function openPicker(key){
+    var p=PICKERS[key]; if(!p) return;
+    $('pickerTitle').textContent=p.title; $('pickerDesc').textContent=p.desc;
+    var target=document.querySelector('[data-picker="'+key+'"] .row-value');
+    var cur=target ? target.textContent.trim() : '';
+    var html='';
+    p.options.forEach(function(o){
+      html += '<button class="opt-row'+(o.label===cur?' sel':'')+'" type="button" data-pick="'+o.label.replace(/"/g,'&quot;')+'"><span class="or-main"><span class="or-t">'+o.label+'</span><span class="or-s" style="display:block">'+o.desc+'</span></span><span class="radio"><i data-icon="check"></i></span></button>';
+    });
+    $('pickerBody').innerHTML=html; hydrateIcons($('pickerBody'));
+    $('pickerBody').querySelectorAll('[data-pick]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var v=b.getAttribute('data-pick'); if(target) target.textContent=v;
+        closeSheet($('picker-sheet')); toast(p.title+'：'+v);
+      });
+    });
+    openSheet('picker-sheet');
+  }
+  document.querySelectorAll('[data-picker]').forEach(function(b){ b.addEventListener('click', function(){ openPicker(b.getAttribute('data-picker')); }); });
+  document.querySelectorAll('[data-switch-name]').forEach(function(sw){
+    sw.addEventListener('switchchange', function(e){ toast(sw.getAttribute('data-switch-name')+'：'+(e.detail.checked?'已开启':'已关闭')); });
+  });
+  document.querySelectorAll('[data-sys]').forEach(function(b){ b.addEventListener('click', function(){ toast('原型演示：跳转系统' + b.getAttribute('data-sys')); }); });
+  document.querySelectorAll('[data-io]').forEach(function(b){ b.addEventListener('click', function(){ toast('原型演示：' + b.getAttribute('data-io')); }); });
+  $('clearAllBtn').addEventListener('click', function(){ closeSheet($('clear-all-dialog')); toast('原型演示：全部日志已清空'); });
+  if(QS.get('picker')) openPicker(QS.get('picker'));
+  else if(QS.get('sheet') && $(QS.get('sheet'))) openSheet(QS.get('sheet'));
+})();
+</script>
+</body>
+</html>

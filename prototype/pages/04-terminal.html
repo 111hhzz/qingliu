@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>终端收发 · 清流串口原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/proto.css">
+</head>
+<body data-page="terminal">
+<div class="stage">
+  <div class="bezel">
+    <div class="phone">
+      <div class="statusbar"><span class="time">00:18</span><span class="punch"></span><span class="sysicons"><i data-icon="signal" class="ic"></i><span class="batt"></span></span></div>
+
+      <main class="app no-scroll">
+        <div class="topbar">
+          <a class="iconbtn" href="01-home.html" aria-label="返回设备页"><i data-icon="chevron-left"></i></a>
+          <div class="tb-title">
+            <h1>采样泵控制器</h1>
+            <div class="sub"><span class="dot" style="background:var(--green)" id="statusDot"></span><span id="statusText">SPP · 已连接 · -58 dBm</span></div>
+          </div>
+          <div class="tb-side"><button class="iconbtn ghost" type="button" data-open-sheet="more-sheet" aria-label="更多操作"><i data-icon="more"></i></button></div>
+        </div>
+
+        <div class="session-strip">
+          <div class="ss-body">
+            <div class="ss-id" id="stripId">S-20261229-004 · 取水口 2#</div>
+            <div class="ss-sub" id="stripSub">会话 00:14:26 · RX 84 帧 · TX 42 帧</div>
+          </div>
+          <div class="ss-actions">
+            <button class="estop-btn" type="button" data-open-sheet="estop-sheet" aria-label="发送急停指令"><i data-icon="siren"></i>急停</button>
+            <button class="mini-iconbtn" type="button" data-open-sheet="session-sheet" aria-label="编辑现场信息"><i data-icon="edit"></i></button>
+          </div>
+        </div>
+
+        <div class="offline-banner notice amber" style="padding:9px 11px">
+          <i data-icon="alert"></i>
+          <div class="flex-1"><b>连接已断开：</b>对端无响应（读写超时）· 自动重连 1/3</div>
+          <a class="chip sm" href="03-connect.html?state=connecting" style="height:28px;background:#fff">重连</a>
+        </div>
+
+        <div class="term-bar">
+          <span class="tt">会话日志</span>
+          <span class="tc" id="logCount">共 126 帧 · 2.1 KB</span>
+          <span class="spacer"></span>
+          <button class="mini-iconbtn" type="button" id="searchToggle" aria-label="搜索日志"><i data-icon="search"></i></button>
+          <button class="mini-iconbtn" type="button" id="pauseToggle" aria-label="暂停自动滚动" title="暂停自动滚动"><i data-icon="pause"></i></button>
+          <button class="mini-iconbtn" type="button" data-open-sheet="clear-dialog" aria-label="清空当前显示"><i data-icon="trash"></i></button>
+        </div>
+
+        <div class="term-search hide" id="termSearch">
+          <div class="search-box">
+            <i data-icon="search"></i>
+            <input type="search" id="logSearchInput" placeholder="搜索关键字或 HEX" autocomplete="off">
+            <button class="mini-iconbtn" type="button" id="searchClose" aria-label="关闭搜索" style="width:26px;height:26px"><i data-icon="x"></i></button>
+          </div>
+        </div>
+
+        <div class="term-log" id="termLog" aria-live="polite">
+          <div class="log-item sys">会话开始 · 2026-12-29 00:12:18 · 操作人 陈工</div>
+
+          <div class="log-item tx">
+            <div class="log-meta"><span class="dir">TX</span><span class="log-time">00:14:03.102</span><span class="log-bytes">8 B</span><span class="log-fmt">HEX</span><span class="log-note">读取浊度</span></div>
+            <div class="log-hex">01 04 00 00 00 02 <span class="crc">71 CB</span></div>
+            <div class="log-text"><span class="ok">CRC16-Modbus 71CB</span> · 从站 1 · 功能 04 · 起始 0000 · 数量 2</div>
+          </div>
+
+          <div class="log-item rx">
+            <div class="log-meta"><span class="dir">RX</span><span class="log-time">00:14:03.165</span><span class="log-bytes">9 B</span><span class="log-fmt">HEX</span><span class="log-note">浊度响应</span></div>
+            <div class="log-hex">01 04 04 00 F5 00 64 <span class="crc">EA 5D</span></div>
+            <div class="log-text"><span class="ok">CRC 通过</span> · 寄存器 0x0000 = 245，0x0001 = 100</div>
+          </div>
+
+          <div class="log-item tx">
+            <div class="log-meta"><span class="dir">TX</span><span class="log-time">00:14:09.420</span><span class="log-bytes">8 B</span><span class="log-fmt">HEX</span><span class="log-note">启动采样泵 1 档</span></div>
+            <div class="log-hex">01 06 00 0A 00 01 <span class="crc">68 08</span></div>
+            <div class="log-text"><span class="ok">CRC16-Modbus 0868</span> · 写入单寄存器 · 采样泵使能 = 1</div>
+          </div>
+
+          <div class="log-item rx">
+            <div class="log-meta"><span class="dir">RX</span><span class="log-time">00:14:09.471</span><span class="log-bytes">8 B</span><span class="log-fmt">HEX</span><span class="log-note">设备回显</span></div>
+            <div class="log-hex">01 06 00 0A 00 01 <span class="crc">68 08</span></div>
+            <div class="log-text"><span class="ok">CRC 通过</span> · 写入成功</div>
+          </div>
+
+          <div class="log-item rx">
+            <div class="log-meta"><span class="dir">RX</span><span class="log-time">00:14:09.508</span><span class="log-bytes">23 B</span><span class="log-fmt">ASCII</span><span class="log-note">设备调试输出</span></div>
+            <div class="log-text-main">PUMP:ON  FLOW=1.82L/min</div>
+            <div class="log-hex log-hex-only">50 55 4D 50 3A 4F 4E 20 20 46 4C 4F 57 3D 31 2E 38 32 4C 2F 6D 69 6E</div>
+          </div>
+
+          <div class="log-item tx risk">
+            <div class="log-meta"><span class="dir">TX</span><span class="log-time">00:14:12.771</span><span class="log-bytes">8 B</span><span class="log-fmt">HEX</span><span class="log-note">开启加药阀 30 s</span><span class="badge red" style="padding:1px 6px;font-size:10px">高风险</span></div>
+            <div class="log-hex">01 06 00 0C 00 1E <span class="crc">C9 C1</span></div>
+            <div class="log-text"><span class="warn">二次确认已通过（按住 1.5 秒）</span> · 写入值 0x001E = 30 s</div>
+          </div>
+
+          <div class="log-item rx">
+            <div class="log-meta"><span class="dir">RX</span><span class="log-time">00:14:12.830</span><span class="log-bytes">8 B</span><span class="log-fmt">HEX</span><span class="log-note">加药阀回显</span></div>
+            <div class="log-hex">01 06 00 0C 00 1E <span class="crc">C9 C1</span></div>
+            <div class="log-text"><span class="ok">CRC 通过</span> · 写入成功</div>
+          </div>
+
+          <div class="log-item error rx">
+            <div class="log-meta"><span class="dir">RX</span><span class="log-time">00:14:16.204</span><span class="log-bytes">5 B</span><span class="log-fmt">HEX</span><span class="log-note">异常响应</span></div>
+            <div class="log-hex">01 86 02 <span class="crc">C3 A1</span></div>
+            <div class="log-text"><span class="bad">Modbus 异常码 02 · 非法数据地址</span> · 功能码 0x86 = 0x04 | 0x80</div>
+          </div>
+
+          <div class="log-item tx">
+            <div class="log-meta"><span class="dir">TX</span><span class="log-time">00:14:22.318</span><span class="log-bytes">8 B</span><span class="log-fmt">HEX</span><span class="log-note">停止采样泵</span></div>
+            <div class="log-hex">01 06 00 0A 00 00 <span class="crc">A9 C8</span></div>
+            <div class="log-text"><span class="ok">CRC16-Modbus C8A9</span> · 写入单寄存器 · 采样泵使能 = 0</div>
+          </div>
+
+          <div class="log-item rx" style="margin-bottom:2px">
+            <div class="log-meta"><span class="dir">RX</span><span class="log-time">00:14:22.371</span><span class="log-bytes">8 B</span><span class="log-fmt">HEX</span><span class="log-note">停止回显</span></div>
+            <div class="log-hex">01 06 00 0A 00 00 <span class="crc">A9 C8</span></div>
+            <div class="log-text"><span class="ok">CRC 通过</span> · 写入成功</div>
+          </div>
+
+          <div id="searchEmpty" class="log-empty hide">没有匹配的日志</div>
+        </div>
+
+        <div class="term-quick" aria-label="快捷命令">
+          <button class="qcmd" type="button" data-cmd="readTurbidity"><span class="dot"></span>读取浊度</button>
+          <button class="qcmd" type="button" data-cmd="startPump"><span class="dot"></span>启动采样泵</button>
+          <button class="qcmd" type="button" data-cmd="stopPump"><span class="dot"></span>停止采样泵</button>
+          <button class="qcmd risk" type="button" data-cmd="zeroCal"><span class="dot"></span>零点校准</button>
+          <button class="qcmd risk" type="button" data-cmd="reset"><span class="dot"></span>复位</button>
+          <button class="qcmd" type="button" data-open-sheet="history-sheet"><i data-icon="history" class="ic ic-14"></i> 发送历史</button>
+          <a class="qcmd more" href="05-commands.html">全部 5 条 <i data-icon="chevron-right" class="ic ic-14"></i></a>
+        </div>
+
+        <div class="composer">
+          <div class="composer-top">
+            <div class="seg" data-toggle-group id="modeSeg" aria-label="输入模式">
+              <button type="button" data-value="text" aria-pressed="false">文本</button>
+              <button type="button" data-value="hex" class="active" aria-pressed="true">HEX</button>
+            </div>
+            <button class="send-pill" type="button" data-open-sheet="send-settings-sheet" aria-label="打开发送与显示设置"><i data-icon="sliders"></i><span class="txt" id="sendSummary">HEX · 大写 · +CRC16</span></button>
+          </div>
+          <div class="composer-row">
+            <div class="input-wrap" id="inputWrap">
+              <input id="cmdInput" type="text" value="01 03 00 00 00 02" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="发送内容" placeholder="输入 HEX，如 01 03 00 00 00 02">
+            </div>
+            <button class="send-btn" type="button" id="sendBtn" aria-label="发送"><i data-icon="send"></i></button>
+          </div>
+          <div class="composer-tip">
+            <span id="inputHint">自动追加 CRC16-Modbus（小端）</span>
+            <span class="mono" id="byteHint">6 B → 8 B</span>
+          </div>
+        </div>
+      </main>
+
+      <!-- 快捷命令弹层 -->
+      <div class="sheet-layer" id="quick-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="快捷命令">
+          <div class="grabber"></div>
+          <div class="sheet-head">
+            <div class="sh-main"><div class="sheet-title">快捷命令</div><div class="sheet-desc">普通指令先预览；高风险需按住确认</div></div>
+            <button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button>
+          </div>
+          <div class="sheet-body">
+            <button class="opt-row" type="button" data-cmd="readTurbidity"><span class="or-ic bg-blue"><i data-icon="gauge"></i></span><span class="or-main"><span class="or-t">读取浊度</span><span class="or-s" style="display:block">01 04 00 00 00 02 71 CB</span></span><i data-icon="chevron-right" class="small-chev"></i></button>
+            <button class="opt-row" type="button" data-cmd="startPump"><span class="or-ic bg-blue"><i data-icon="play"></i></span><span class="or-main"><span class="or-t">启动采样泵</span><span class="or-s" style="display:block">01 06 00 0A 00 01 68 08</span></span><i data-icon="chevron-right" class="small-chev"></i></button>
+            <button class="opt-row" type="button" data-cmd="stopPump"><span class="or-ic bg-gray"><i data-icon="stop"></i></span><span class="or-main"><span class="or-t">停止采样泵</span><span class="or-s" style="display:block">01 06 00 0A 00 00 A9 C8</span></span><i data-icon="chevron-right" class="small-chev"></i></button>
+            <button class="opt-row" type="button" data-cmd="zeroCal"><span class="or-ic bg-red"><i data-icon="flask-check"></i></span><span class="or-main"><span class="or-t">零点校准 <span class="badge red" style="margin-left:4px">高风险</span></span><span class="or-s" style="display:block">01 06 00 20 00 01 49 C0</span></span><i data-icon="chevron-right" class="small-chev"></i></button>
+            <button class="opt-row" type="button" data-cmd="reset"><span class="or-ic bg-red"><i data-icon="rotate-ccw"></i></span><span class="or-main"><span class="or-t">复位控制器 <span class="badge red" style="margin-left:4px">高风险</span></span><span class="or-s" style="display:block">01 06 00 21 00 01 18 00</span></span><i data-icon="chevron-right" class="small-chev"></i></button>
+          </div>
+          <div class="sheet-actions"><a class="btn btn-secondary btn-block" href="05-commands.html"><i data-icon="edit"></i>管理和编辑快捷命令</a></div>
+        </div>
+      </div>
+
+      <!-- 普通命令发送预览 -->
+      <div class="sheet-layer" id="preview-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="发送预览">
+          <div class="grabber"></div>
+          <div class="sheet-head">
+            <div class="sh-main"><div class="sheet-title" id="pvName">启动采样泵</div><div class="sheet-desc" id="pvDesc"></div></div>
+            <button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button>
+          </div>
+          <div class="sheet-body">
+            <div class="dest-card">
+              <div class="dev-icon spp" style="width:36px;height:36px;border-radius:12px"><i data-icon="bluetooth" class="ic-18"></i></div>
+              <div class="flex-1 min-w-0"><div class="row-title" style="font-size:13.5px">采样泵控制器</div><div class="tiny dim mono">SPP · 98:D3:31:F5:2A:10 · 已连接</div></div>
+              <span class="tiny text-green" style="font-weight:650;display:inline-flex;align-items:center;gap:4px"><span class="dot"></span>在线</span>
+            </div>
+            <div class="payload-box mt-10">
+              <div class="pb-label"><span>实际发送内容</span><span class="mono" id="pvCount">8 B</span></div>
+              <div class="frame-bar" id="pvFrame"></div>
+              <div class="pb-decode" id="pvDecode"></div>
+            </div>
+          </div>
+          <div class="sheet-actions">
+            <button class="btn btn-secondary" type="button" data-close-sheet>取消</button>
+            <button class="btn btn-primary" type="button" id="pvSendBtn"><i data-icon="send"></i>发送指令</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 高风险指令确认 -->
+      <div class="sheet-layer" id="high-risk-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="高风险指令确认">
+          <div class="grabber"></div>
+          <div class="sheet-head">
+            <div class="dialog-ic bg-red" style="margin:0;width:40px;height:40px;border-radius:11px"><i data-icon="alert"></i></div>
+            <div class="sh-main"><div class="sheet-title" id="hrTitle">确认发送高风险指令</div><div class="sheet-desc">零点校准 · 采样泵控制器</div></div>
+            <button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button>
+          </div>
+          <div class="sheet-body">
+            <div class="risk-banner"><i data-icon="alert"></i><div id="hrRiskText"></div></div>
+            <div class="dest-card mt-10">
+              <div class="dev-icon spp" style="width:36px;height:36px;border-radius:12px"><i data-icon="bluetooth" class="ic-18"></i></div>
+              <div class="flex-1 min-w-0"><div class="row-title" style="font-size:13.5px">采样泵控制器</div><div class="tiny dim mono">SPP · 98:D3:31:F5:2A:10 · 已连接</div></div>
+              <span class="tiny text-green" style="font-weight:650;display:inline-flex;align-items:center;gap:4px"><span class="dot"></span>在线</span>
+            </div>
+            <div class="payload-box mt-10">
+              <div class="pb-label"><span>将发送的原始字节</span><span class="mono" id="hrCount">8 B</span></div>
+              <div class="frame-bar" id="hrFrame"></div>
+              <div class="pb-decode" id="hrDecode"></div>
+            </div>
+            <div class="mt-12">
+              <button class="hold-btn danger" type="button" id="hrHold"><span class="hold-fill"></span><span class="hold-label"><i data-icon="shield"></i><span class="hold-text">按住 1.5 秒 · 确认发送</span></span></button>
+              <div class="hold-hint">松手即取消 · 不可加入自动任务</div>
+            </div>
+          </div>
+          <div class="sheet-actions"><button class="btn btn-secondary btn-block" type="button" data-close-sheet>取消，不发送</button></div>
+        </div>
+      </div>
+
+      <!-- 急停确认 -->
+      <div class="sheet-layer" id="estop-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="急停确认">
+          <div class="grabber"></div>
+          <div class="sheet-head">
+            <div class="dialog-ic bg-red" style="margin:0;width:40px;height:40px;border-radius:11px"><i data-icon="siren"></i></div>
+            <div class="sh-main"><div class="sheet-title">发送急停指令？</div><div class="sheet-desc">采样泵控制器 · 预设急停帧</div></div>
+            <button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button>
+          </div>
+          <div class="sheet-body">
+            <div class="risk-banner"><i data-icon="siren"></i><div><b>立即停止采样泵并关闭加药阀。</b>不会断开蓝牙。</div></div>
+            <div class="payload-box mt-10">
+              <div class="pb-label"><span>将发送的原始字节</span><span class="mono">8 B</span></div>
+              <div class="frame-bar">
+                <span class="byte risk">01</span><span class="byte risk">06</span><span class="byte risk">00</span><span class="byte risk">1F</span><span class="byte risk">00</span><span class="byte risk">00</span><span class="byte crc">B8</span><span class="byte crc">0C</span>
+              </div>
+              <div class="pb-decode"><b>写入单寄存器</b> · 急停触发 = 1 · CRC16-Modbus 0CB8（小端）</div>
+            </div>
+            <div class="mt-12">
+              <button class="hold-btn danger" type="button" id="estopHold"><span class="hold-fill"></span><span class="hold-label"><i data-icon="siren"></i><span class="hold-text">按住 1.5 秒 · 发送急停</span></span></button>
+              <div class="hold-hint">松手即取消</div>
+            </div>
+          </div>
+          <div class="sheet-actions"><button class="btn btn-secondary btn-block" type="button" data-close-sheet>取消</button></div>
+        </div>
+      </div>
+
+      <!-- 发送与显示设置 -->
+      <div class="sheet-layer" id="send-settings-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="发送与显示设置">
+          <div class="grabber"></div>
+          <div class="sheet-head">
+            <div class="sh-main"><div class="sheet-title">发送与显示设置</div><div class="sheet-desc">仅影响之后的发送与显示</div></div>
+            <button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button>
+          </div>
+          <div class="sheet-body">
+            <div class="section-label" style="margin-top:2px"><span>字符编码</span></div>
+            <div class="chips" data-toggle-group id="encGroup">
+              <button class="chip sm active" type="button" data-value="UTF-8">UTF-8</button>
+              <button class="chip sm" type="button" data-value="ASCII">ASCII</button>
+              <button class="chip sm" type="button" data-value="GBK">GBK</button>
+            </div>
+
+            <div class="section-label"><span>行结束符（文本模式）</span></div>
+            <div class="chips" data-toggle-group id="endingGroup">
+              <button class="chip sm" type="button" data-value="none">无</button>
+              <button class="chip sm" type="button" data-value="lf">\n</button>
+              <button class="chip sm active" type="button" data-value="crlf">\r\n</button>
+              <button class="chip sm" type="button" data-value="cr">\r</button>
+            </div>
+
+            <div class="section-label"><span>HEX 字母大小写</span></div>
+            <div class="seg compact on-white" data-toggle-group id="caseGroup">
+              <button type="button" class="active" data-value="upper">大写 A-F</button>
+              <button type="button" data-value="lower">小写 a-f</button>
+            </div>
+
+            <div class="section-label"><span>自动追加校验</span></div>
+            <div class="chips" data-toggle-group id="crcGroup">
+              <button class="chip sm" type="button" data-value="none">无</button>
+              <button class="chip sm active" type="button" data-value="CRC16-Modbus">CRC16-Modbus</button>
+              <button class="chip sm" type="button" data-value="CRC8">CRC8</button>
+              <button class="chip sm" type="button" data-value="XOR">XOR</button>
+              <button class="chip sm" type="button" data-value="SUM">累加和</button>
+            </div>
+            <div class="flex items-center gap-8 mt-8">
+              <span class="tiny dim nowrap">校验字节序</span>
+              <div class="seg compact on-white" data-toggle-group id="orderGroup" style="flex:1">
+                <button type="button" class="active" data-value="little">小端 · 低字节在前</button>
+                <button type="button" data-value="big">大端 · 高字节在前</button>
+              </div>
+            </div>
+            <div class="flex gap-8 mt-8">
+              <div class="field flat flex-1" style="padding:7px 10px"><label class="label" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:2px">帧头（可选 HEX）</label><input class="input mono" id="setHead" placeholder="如 AA 55" style="font-size:12px" autocomplete="off" spellcheck="false"></div>
+              <div class="field flat flex-1" style="padding:7px 10px"><label class="label" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:2px">帧尾（可选 HEX）</label><input class="input mono" id="setTail" placeholder="如 0D 0A" style="font-size:12px" autocomplete="off" spellcheck="false"></div>
+            </div>
+
+            <div class="section-label"><span>接收显示编码</span></div>
+            <div class="chips" data-toggle-group id="viewGroup">
+              <button class="chip sm active" type="button" data-value="auto">自动 · HEX + 文本</button>
+              <button class="chip sm" type="button" data-value="hex">仅 HEX</button>
+              <button class="chip sm" type="button" data-value="utf8">仅 UTF-8</button>
+              <button class="chip sm" type="button" data-value="ascii">仅 ASCII</button>
+              <button class="chip sm" type="button" data-value="gbk">仅 GBK</button>
+            </div>
+
+            <div class="section-label"><span>防连点冷却</span></div>
+            <div class="chips" data-toggle-group id="cooldownGroup">
+              <button class="chip sm" type="button" data-value="0">关闭</button>
+              <button class="chip sm" type="button" data-value="500">0.5 秒</button>
+              <button class="chip sm active" type="button" data-value="800">0.8 秒</button>
+              <button class="chip sm" type="button" data-value="1200">1.2 秒</button>
+            </div>
+          </div>
+          <div class="sheet-actions"><button class="btn btn-primary btn-block" type="button" data-close-sheet>完成</button></div>
+        </div>
+      </div>
+
+      <!-- 现场信息 -->
+      <div class="sheet-layer" id="session-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="现场信息">
+          <div class="grabber"></div>
+          <div class="sheet-head">
+            <div class="sh-main"><div class="sheet-title">现场信息</div><div class="sheet-desc">随日志导出</div></div>
+            <button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button>
+          </div>
+          <div class="sheet-body">
+            <div class="flex gap-8">
+              <div class="field flex-1"><label class="label" for="ssSite">采样点</label><input class="input" id="ssSite" value="取水口 2#"></div>
+              <div class="field flex-1"><label class="label" for="ssOperator">操作人</label><input class="input" id="ssOperator" value="陈工"></div>
+            </div>
+            <div class="field mt-8"><label class="label" for="ssSample">样本编号</label><input class="input mono" id="ssSample" value="S-20261229-004" spellcheck="false"></div>
+            <div class="field mt-8"><label class="label" for="ssNote">现场备注</label><textarea class="input" id="ssNote" rows="3" style="min-height:70px">下午巡检，进水浊度偏高，采样泵 1 档运行正常。</textarea></div>
+          </div>
+          <div class="sheet-actions">
+            <button class="btn btn-secondary" type="button" data-close-sheet>取消</button>
+            <button class="btn btn-primary" type="button" id="saveSessionBtn"><i data-icon="check"></i>保存到会话</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 更多操作 -->
+      <div class="sheet-layer" id="more-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="更多操作">
+          <div class="grabber"></div>
+          <div class="sheet-head">
+            <div class="sh-main"><div class="sheet-title">会话操作</div></div>
+            <button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button>
+          </div>
+          <div class="sheet-body">
+            <div class="group">
+              <a class="row compact" href="05-commands.html"><span class="row-icon bg-blue"><i data-icon="zap"></i></span><div class="row-main"><div class="row-title">快捷命令</div></div><i data-icon="chevron-right" class="small-chev"></i></a>
+              <a class="row compact" href="07-tasks.html"><span class="row-icon bg-violet"><i data-icon="repeat"></i></span><div class="row-main"><div class="row-title">自动与顺序任务</div></div><i data-icon="chevron-right" class="small-chev"></i></a>
+              <a class="row compact" href="11-device-profile.html"><span class="row-icon bg-gray"><i data-icon="book"></i></span><div class="row-main"><div class="row-title">设备档案</div></div><i data-icon="chevron-right" class="small-chev"></i></a>
+              <a class="row compact" href="10-session-detail.html?sheet=export"><span class="row-icon bg-teal"><i data-icon="download"></i></span><div class="row-main"><div class="row-title">导出当前会话</div></div><i data-icon="chevron-right" class="small-chev"></i></a>
+              <button class="row compact" type="button" data-open-sheet="history-sheet"><span class="row-icon bg-violet"><i data-icon="history"></i></span><div class="row-main"><div class="row-title">发送历史</div><div class="row-sub">点击回填，不自动发送</div></div><i data-icon="chevron-right" class="small-chev"></i></button>
+              <button class="row compact" type="button" data-open-sheet="clear-dialog"><span class="row-icon bg-gray"><i data-icon="trash"></i></span><div class="row-main"><div class="row-title">清空当前显示</div><div class="row-sub">仅清屏，不删记录</div></div><i data-icon="chevron-right" class="small-chev"></i></button>
+              <button class="row compact" type="button" id="disconnectBtn"><span class="row-icon bg-red"><i data-icon="power"></i></span><div class="row-main"><div class="row-title text-red">断开连接</div></div><i data-icon="chevron-right" class="small-chev"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 发送历史 -->
+      <div class="sheet-layer" id="history-sheet" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="发送历史">
+          <div class="grabber"></div>
+          <div class="sheet-head">
+            <div class="sh-main"><div class="sheet-title">发送历史</div><div class="sheet-desc">最近 30 条 · 点击回填</div></div>
+            <button class="x-btn" type="button" data-close-sheet aria-label="关闭"><i data-icon="x"></i></button>
+          </div>
+          <div class="sheet-body">
+            <div class="group" id="historyList"></div>
+          </div>
+          <div class="sheet-actions"><button class="btn btn-secondary btn-block" type="button" data-close-sheet>关闭</button></div>
+        </div>
+      </div>
+
+      <!-- 清空显示确认 -->
+      <div class="sheet-layer dialog" id="clear-dialog" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="alertdialog" aria-modal="true" aria-label="清空当前显示">
+          <div class="dialog-ic bg-gray"><i data-icon="trash"></i></div>
+          <div class="dialog-title">清空当前显示？</div>
+          <div class="dialog-desc">只清空当前显示，<b>已保存的记录不受影响</b>。</div>
+          <div class="dialog-actions">
+            <button class="btn btn-secondary" type="button" data-close-sheet>取消</button>
+            <button class="btn btn-danger-soft" type="button" id="confirmClearBtn">清空显示</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/proto.js"></script>
+<script>
+(function(){
+  // ---------- reference data ----------
+  function fmt(hex){ return hex.toUpperCase().replace(/\s+/g,' ').trim(); }
+  var CMD = {
+    readTurbidity: { name:'读取浊度', risk:false, hex:'01 04 00 00 00 02 71 CB', desc:'功能 04 · 2 个寄存器', decoded:'<b>从站 1 · 功能 04 · 起始 0000 · 数量 2</b> · CRC16-Modbus 71CB（小端）', note:'读取浊度' },
+    startPump: { name:'启动采样泵', risk:false, hex:'01 06 00 0A 00 01 68 08', desc:'默认 1 档 · 约 1.82 L/min', decoded:'<b>写入单寄存器 · 采样泵使能 = 1 档</b> · CRC16-Modbus 0868（小端）', note:'启动采样泵 1 档' },
+    stopPump: { name:'停止采样泵', risk:false, hex:'01 06 00 0A 00 00 A9 C8', desc:'仅停泵；急停关闭加药阀', decoded:'<b>写入单寄存器 · 采样泵使能 = 0</b> · CRC16-Modbus C8A9（小端）', note:'停止采样泵' },
+    zeroCal: { name:'零点校准', risk:true, hex:'01 06 00 20 00 01 49 C0', desc:'修改传感器零点', decoded:'<b>写入单寄存器 · 零点校准触发 = 1</b> · CRC16-Modbus C049（小端）', note:'零点校准', riskText:'<b>会改变传感器零点参数，影响后续监测数据。</b>确认已浸入零点校准液。' },
+    reset: { name:'复位控制器', risk:true, hex:'01 06 00 21 00 01 18 00', desc:'中断当前流程', decoded:'<b>写入单寄存器 · 控制器复位 = 1</b> · CRC16-Modbus 0018（小端）', note:'复位控制器', riskText:'<b>会立即中断采样、排空或加药流程。</b>' },
+    estop: { name:'急停', risk:true, hex:'01 06 00 1F 00 00 B8 0C', desc:'停止采样泵并关闭加药阀', decoded:'<b>写入单寄存器 · 急停触发 = 1</b> · CRC16-Modbus 0CB8（小端）', note:'急停指令' }
+  };
+
+  function bytesOf(hex){ return hex.replace(/0x/ig,'').replace(/[^0-9a-fA-F]/g,'').match(/.{2}/g) || []; }
+  function frameHtml(hex, crcLen, cls){
+    var bs = bytesOf(hex), n = bs.length, out = '';
+    bs.forEach(function(b, i){
+      var c = '';
+      if (i >= n - (crcLen || 0)) c = ' crc';
+      if (cls) c += ' ' + cls;
+      out += '<span class="byte' + c + '">' + (settings.hexCase === 'lower' ? b.toLowerCase() : b.toUpperCase()) + '</span>';
+    });
+    return out;
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function hh(b){ return ('0' + b.toString(16).toUpperCase()).slice(-2); }
+  function nowStr(){ var d = new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)+'.'+('00'+d.getMilliseconds()).slice(-3); }
+
+  // ---------- state ----------
+  var disconnected = QS.get('state') === 'disconnected';
+  var totals = { rx: 84, tx: 42, total: 126 };
+  var paused = false, autoScroll = true;
+  var settings = { mode:'hex', encoding:'UTF-8', ending:'crlf', crc:'CRC16-Modbus', order:'little', head:'', tail:'', view:'auto', cooldown:800, hexCase:'upper' };
+  var currentPreview = 'startPump', currentRisk = 'zeroCal';
+  var lastSent = { hx:'', at:0 };
+  var history = [
+    { time:'00:14:22', label:'停止采样泵', mode:'hex', text:'01 06 00 0A 00 00', risk:false },
+    { time:'00:14:12', label:'开启加药阀 30 s', mode:'hex', text:'01 06 00 0C 00 1E', risk:true },
+    { time:'00:14:08', label:'启动采样泵 1 档', mode:'hex', text:'01 06 00 0A 00 01', risk:false },
+    { time:'00:13:58', label:'读取浊度', mode:'hex', text:'01 04 00 00 00 02', risk:false },
+    { time:'00:13:40', label:'读取保持寄存器', mode:'hex', text:'01 03 00 00 00 02', risk:false },
+    { time:'00:12:51', label:'手动发送文本', mode:'text', text:'PUMP:ON', risk:false }
+  ];
+
+  var termLog = document.getElementById('termLog');
+  var termSearch = document.getElementById('termSearch');
+  var logSearchInput = document.getElementById('logSearchInput');
+  var modeSeg = document.getElementById('modeSeg');
+  var sendSummary = document.getElementById('sendSummary');
+  var cmdInput = document.getElementById('cmdInput');
+  var inputWrap = document.getElementById('inputWrap');
+  var sendBtn = document.getElementById('sendBtn');
+  var inputHint = document.getElementById('inputHint');
+  var byteHint = document.getElementById('byteHint');
+
+  function scrollBottom(){ termLog.scrollTop = termLog.scrollHeight; }
+  function updateTotals(){
+    document.getElementById('stripSub').textContent = '会话 00:14:26 · RX ' + totals.rx + ' 帧 · TX ' + totals.tx + ' 帧';
+    document.getElementById('logCount').textContent = '共 ' + totals.total + ' 帧 · 2.1 KB';
+  }
+  setTimeout(scrollBottom, 30);
+  updateTotals();
+
+  // ---------- disconnected state ----------
+  function renderDisconnected(){
+    document.body.classList.toggle('state-disconnected', disconnected);
+    cmdInput.disabled = disconnected;
+    sendBtn.disabled = disconnected || !cmdInput.value.trim();
+    var dot = document.getElementById('statusDot');
+    var st = document.getElementById('statusText');
+    if (disconnected) {
+      dot.style.background = 'var(--red)'; st.textContent = 'SPP · 已断开 · 设备无响应';
+      dot.style.background = 'var(--red)';
+    } else {
+      dot.style.background = 'var(--green)'; st.textContent = 'SPP · 已连接 · -58 dBm';
+    }
+  }
+
+  // ---------- composer / CRC ----------
+  function crc16modbus(bytes){
+    var crc = 0xFFFF;
+    for (var i = 0; i < bytes.length; i++) {
+      crc ^= bytes[i];
+      for (var j = 0; j < 8; j++) crc = (crc & 1) ? ((crc >> 1) ^ 0xA001) : (crc >> 1);
+    }
+    return crc & 0xFFFF;
+  }
+  function crc8atm(bytes){
+    var crc = 0;
+    for (var i = 0; i < bytes.length; i++) {
+      crc ^= bytes[i];
+      for (var j = 0; j < 8; j++) crc = (crc & 0x80) ? (((crc << 1) ^ 0x07) & 0xFF) : ((crc << 1) & 0xFF);
+    }
+    return crc & 0xFF;
+  }
+  function xorSum(bytes){ var x = 0; bytes.forEach(function(b){ x ^= b; }); return x & 0xFF; }
+  function addSum(bytes){ var s = 0; bytes.forEach(function(b){ s = (s + b) & 0xFF; }); return s; }
+  function checksumBytes(data, algo, order){
+    if (algo === 'none') return [];
+    if (algo === 'CRC16-Modbus') { var c = crc16modbus(data); return order === 'little' ? [c & 0xFF, (c >> 8) & 0xFF] : [(c >> 8) & 0xFF, c & 0xFF]; }
+    if (algo === 'CRC8') return [crc8atm(data)];
+    if (algo === 'XOR') return [xorSum(data)];
+    if (algo === 'SUM') return [addSum(data)];
+    return [];
+  }
+  function parseHex(str){
+    var clean = (str || '').trim().replace(/0x/ig,'').replace(/[\s,;:\-]+/g,'');
+    if (clean === '') return { ok:true, bytes:[], empty:true };
+    if (!/^[0-9a-fA-F]+$/.test(clean)) return { ok:false, error:'只能包含 0-9、A-F 和分隔空格' };
+    if (clean.length % 2 !== 0) return { ok:false, error:'HEX 字节必须是偶数位，例如 01 03' };
+    var arr = clean.match(/.{2}/g).map(function(x){ return parseInt(x, 16); });
+    return { ok:true, bytes:arr, empty:false };
+  }
+  function parseInputData(){
+    if (settings.mode === 'hex') {
+      var r = parseHex(cmdInput.value);
+      return r;
+    }
+    var raw = cmdInput.value;
+    if (settings.encoding === 'ASCII' && /[^\x00-\x7F]/.test(raw)) return { ok:false, error:'ASCII 模式只能输入英文字符；中文请改用 UTF-8 或 GBK' };
+    var bytes = Array.from(new TextEncoder().encode(raw));
+    if (settings.encoding === 'GBK') { bytes = bytes.map(function(b){ return b > 127 ? 63 : b; }); }
+    if (settings.ending !== 'none') {
+      var map = { lf:[10], crlf:[13,10], cr:[13] };
+      bytes = bytes.concat(map[settings.ending] || []);
+    }
+    return { ok:true, bytes:bytes, empty: raw.length === 0 };
+  }
+  function buildOutgoing(){
+    var r = parseInputData();
+    if (!r.ok) return r;
+    var head = parseHex(settings.head || ''); if (!head.ok) return { ok:false, error:'帧头格式有误：' + head.error };
+    var tail = parseHex(settings.tail || ''); if (!tail.ok) return { ok:false, error:'帧尾格式有误：' + tail.error };
+    var cs = (settings.mode === 'hex') ? checksumBytes(r.bytes, settings.crc, settings.order) : [];
+    return { ok:true, data:r.bytes, crc:cs, head:head.bytes, tail:tail.bytes, empty:r.empty, bytes:head.bytes.concat(r.bytes, cs, tail.bytes) };
+  }
+  function crcLabel(a){ return a === 'CRC16-Modbus' ? 'CRC16' : a; }
+  function updateComposer(){
+    var textMode = settings.mode === 'text';
+    modeSeg.querySelectorAll('button').forEach(function(b){ var on = b.getAttribute('data-value') === settings.mode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    inputWrap.classList.toggle('text-mode', textMode);
+    cmdInput.placeholder = textMode ? '输入文本，如 PUMP:ON' : '输入 HEX，如 01 03 00 00 00 02';
+    cmdInput.setAttribute('inputmode', textMode ? 'text' : 'text');
+    if (textMode) {
+      var endLabel = { none:'无换行', lf:'\\n', crlf:'\\r\\n', cr:'\\r' }[settings.ending] || '无换行';
+      sendSummary.textContent = settings.encoding + ' · ' + endLabel + ' · ' + (settings.crc === 'none' ? '无校验' : '+' + crcLabel(settings.crc));
+    } else {
+      sendSummary.textContent = 'HEX · ' + (settings.hexCase === 'lower' ? '小写' : '大写') + ' · ' + (settings.crc === 'none' ? '无校验' : '+' + crcLabel(settings.crc));
+    }
+    var out = buildOutgoing();
+    if (!out.ok) {
+      inputWrap.classList.add('error');
+      byteHint.textContent = '格式有误';
+      inputHint.textContent = out.error;
+      sendBtn.disabled = true;
+      return;
+    }
+    inputWrap.classList.remove('error');
+    var d = out.data.length, cs = out.crc.length, h = out.head.length, t = out.tail.length, total = out.bytes.length;
+    byteHint.textContent = d + (h ? '+' + h : '') + (cs ? '+' + cs : '') + (t ? '+' + t : '') + ' B' + (cs ? ' → ' + total + ' B' : '');
+    var parts = [];
+    if (settings.mode === 'hex') {
+      if (settings.crc !== 'none') parts.push('自动追加 ' + (settings.crc === 'CRC16-Modbus' ? 'CRC16-Modbus' : settings.crc) + (settings.crc === 'CRC16-Modbus' ? (settings.order === 'little' ? '（小端）' : '（大端）') : ''));
+    } else {
+      parts.push(settings.encoding + ' · ' + (settings.crc === 'none' ? '不追加校验' : '追加 ' + crcLabel(settings.crc)));
+    }
+    if (h) parts.push('帧头 ' + settings.head.toUpperCase());
+    if (t) parts.push('帧尾 ' + settings.tail.toUpperCase());
+    inputHint.textContent = parts.length ? parts.join(' · ') : '原始字节透传，不改写任何数据';
+    sendBtn.disabled = disconnected || out.empty;
+  }
+
+  // ---------- chips group sync ----------
+  function syncGroup(container, value){
+    container.querySelectorAll('button').forEach(function(b){ var on = b.getAttribute('data-value') === value; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  modeSeg.addEventListener('groupchange', function(e){
+    settings.mode = e.detail.value;
+    if (settings.mode === 'hex') { settings.crc = 'CRC16-Modbus'; if (cmdInput.value.trim() === 'PUMP:ON') cmdInput.value = '01 03 00 00 00 02'; }
+    else { settings.crc = 'none'; if (/^[0-9a-fA-F\s]+$/.test(cmdInput.value.trim())) cmdInput.value = 'PUMP:ON'; }
+    syncGroup(document.getElementById('crcGroup'), settings.crc);
+    updateComposer();
+  });
+  cmdInput.addEventListener('input', updateComposer);
+  document.getElementById('encGroup').addEventListener('groupchange', function(e){ settings.encoding = e.detail.value; updateComposer(); });
+  document.getElementById('endingGroup').addEventListener('groupchange', function(e){ settings.ending = e.detail.value; updateComposer(); });
+  document.getElementById('crcGroup').addEventListener('groupchange', function(e){ settings.crc = e.detail.value; updateComposer(); });
+  document.getElementById('caseGroup').addEventListener('groupchange', function(e){ settings.hexCase = e.detail.value; updateComposer(); toast('HEX 字母大小写已切换：' + (settings.hexCase === 'lower' ? '小写 a-f' : '大写 A-F')); });
+  document.getElementById('orderGroup').addEventListener('groupchange', function(e){ settings.order = e.detail.value; updateComposer(); });
+  document.getElementById('setHead').addEventListener('input', function(e){ settings.head = e.target.value; updateComposer(); });
+  document.getElementById('setTail').addEventListener('input', function(e){ settings.tail = e.target.value; updateComposer(); });
+  var viewGroup = document.getElementById('viewGroup');
+  viewGroup.addEventListener('groupchange', function(e){
+    var v = e.detail.value; settings.view = v;
+    termLog.classList.remove('log-view-hex','log-view-text');
+    if (v === 'hex') termLog.classList.add('log-view-hex');
+    else if (v !== 'auto') termLog.classList.add('log-view-text');
+    var labels = { auto:'HEX + 文本', hex:'仅 HEX', utf8:'仅 UTF-8', ascii:'仅 ASCII', gbk:'仅 GBK' };
+    toast('接收显示已切换：' + labels[v]);
+  });
+  document.getElementById('cooldownGroup').addEventListener('groupchange', function(e){
+    settings.cooldown = parseInt(e.detail.value, 10) || 0;
+    toast(settings.cooldown ? '防连点冷却已设为 ' + (settings.cooldown / 1000) + ' 秒' : '已关闭防连点冷却');
+  });
+
+  // ---------- logs ----------
+  function appendLogItem(opts){
+    // opts: dir tx|rx, bytes string, note, fmt, crcLen, isRisk, isError, htmlText, htmlTextMain, extraHex
+    var item = document.createElement('div');
+    item.className = 'log-item ' + opts.dir + (opts.isRisk ? ' risk' : '') + (opts.isError ? ' error' : '');
+    var meta = '<div class="log-meta"><span class="dir">' + opts.dir.toUpperCase() + '</span><span class="log-time">' + esc(opts.time || nowStr()) + '</span><span class="log-bytes">' + bytesOf(opts.bytes).length + ' B</span><span class="log-fmt">' + (opts.fmt || 'HEX') + '</span><span class="log-note">' + esc(opts.note || '') + '</span>' + (opts.isRisk ? '<span class="badge red" style="padding:1px 6px;font-size:10px">高风险</span>' : '') + '</div>';
+    var body = '<div class="log-hex">' + (opts.hexHtml || frameHtml(opts.bytes, opts.crcLen || 0).replace(/class="byte crc"/g, 'class="crc"').replace(/class="byte"/g, '')) + '</div>';
+    if (opts.htmlTextMain) body += '<div class="log-text-main">' + opts.htmlTextMain + '</div>';
+    if (opts.htmlText) body += '<div class="log-text">' + opts.htmlText + '</div>';
+    item.innerHTML = meta + body;
+    var empty = document.getElementById('logEmpty');
+    if (empty) empty.remove();
+    termLog.appendChild(item);
+    if (opts.dir === 'tx') totals.tx += 1; else totals.rx += 1;
+    totals.total += 1;
+    updateTotals();
+    if (autoScroll && !paused) setTimeout(scrollBottom, 20);
+  }
+  function replyFor(hex){
+    var h = fmt(hex);
+    if (h === '01 04 00 00 00 02 71 CB') return { bytes:'01 04 04 00 F5 00 64 EA 5D', note:'浊度响应', text:'<span class="ok">CRC 通过</span> · 寄存器 0x0000 = 245，0x0001 = 100' };
+    return { bytes:h, note:'设备回显（演示）', text:'<span class="ok">CRC 通过</span> · 写入成功' };
+  }
+  function payloadOf(hex){ return bytesOf(hex).slice(0, -2).map(hh).join(' '); }
+  function pushHistory(entry){
+    entry.time = nowStr().slice(0, 8);
+    history = history.filter(function(h){ return !(h.mode === entry.mode && h.text === entry.text); });
+    history.unshift(entry);
+    if (history.length > 30) history.length = 30;
+    renderHistory();
+  }
+  function renderHistory(){
+    var box = document.getElementById('historyList'); if (!box) return;
+    if (!history.length) { box.innerHTML = '<div class="log-empty">还没有发送记录。</div>'; return; }
+    box.innerHTML = history.map(function(h, i){
+      var icon = h.risk ? 'alert' : (h.mode === 'text' ? 'edit' : 'terminal');
+      var bg = h.risk ? 'bg-red' : (h.mode === 'text' ? 'bg-violet' : 'bg-blue');
+      return '<button class="row compact" type="button" data-hist="' + i + '">' +
+        '<span class="row-icon ' + bg + '"><i data-icon="' + icon + '"></i></span>' +
+        '<div class="row-main"><div class="row-title">' + esc(h.label) + (h.risk ? ' <span class="badge red" style="margin-left:4px;padding:1px 6px;font-size:10px">高风险</span>' : '') + '</div>' +
+        '<div class="row-sub mono" style="font-size:11px">' + (h.mode === 'text' ? '文本 · ' : 'HEX · ') + esc(h.text) + '</div></div>' +
+        '<span class="tiny dim nowrap">' + esc(h.time) + '</span></button>';
+    }).join('');
+    hydrateIcons(box);
+    box.querySelectorAll('[data-hist]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var h = history[parseInt(b.getAttribute('data-hist'), 10)]; if (!h) return;
+        if (h.mode === 'text') { settings.mode = 'text'; settings.crc = 'none'; }
+        else { settings.mode = 'hex'; if (settings.crc === 'none') settings.crc = 'CRC16-Modbus'; }
+        syncGroup(modeSeg, settings.mode);
+        syncGroup(document.getElementById('crcGroup'), settings.crc);
+        cmdInput.value = h.text; updateComposer();
+        closeSheet(document.getElementById('history-sheet'));
+        toast('已回填到输入框，核对后再发送');
+      });
+    });
+  }
+  renderHistory();
+  function sendHexFrame(bytes, note, isRisk, riskLabel, hist){
+    var key = bytes.map(hh).join(' ');
+    var hx = settings.hexCase === 'lower' ? key.toLowerCase() : key;
+    if (settings.cooldown > 0 && key === lastSent.hx) {
+      var left = settings.cooldown - (Date.now() - lastSent.at);
+      if (left > 0) { toast('发送过快：同一指令冷却中，还需 ' + (left / 1000).toFixed(1) + ' 秒'); return false; }
+    }
+    lastSent = { hx:key, at:Date.now() };
+    if (hist) pushHistory(hist);
+    var csLen = settings.mode === 'hex' ? checksumBytes(parseHex(cmdInput.value).bytes || [], settings.crc, settings.order).length : 0;
+    appendLogItem({ dir:'tx', bytes:hx, note:(isRisk ? '高风险 · ' : '') + note, crcLen: csLen, isRisk:isRisk, htmlText: isRisk ? '<span class="warn">二次确认已通过（按住 1.5 秒）</span> · 已写入审计日志' : '<span class="ok">已发送</span> · 写入串行发送队列' });
+    setTimeout(function(){
+      var r = replyFor(hx);
+      appendLogItem({ dir:'rx', bytes:r.bytes, note:r.note, crcLen:2, htmlText:r.text });
+    }, 620);
+    return true;
+  }
+
+  sendBtn.addEventListener('click', function(){
+    if (disconnected) return;
+    var out = buildOutgoing();
+    if (!out.ok) { toast(out.error); return; }
+    if (out.empty) { toast(settings.mode === 'hex' ? '请输入要发送的 HEX 字节' : '请输入要发送的文本'); return; }
+    var manHist = { label: settings.mode === 'hex' ? '手动发送 HEX' : '手动发送文本', mode: settings.mode, text: cmdInput.value.trim(), risk: false };
+    if (sendHexFrame(out.bytes, settings.mode === 'hex' ? '手动发送 HEX' : '手动发送文本', false, null, manHist)) toast('已发送 ' + out.bytes.length + ' B');
+  });
+  cmdInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); if (!sendBtn.disabled) sendBtn.click(); } });
+
+  // ---------- command preview / high risk ----------
+  function openCommand(key){
+    var c = CMD[key]; if (!c) return;
+    document.querySelectorAll('.sheet-layer.open').forEach(closeSheet);
+    if (c.risk) {
+      currentRisk = key;
+      document.getElementById('hrTitle').textContent = '确认发送：' + c.name;
+      document.querySelector('#high-risk-sheet .sheet-desc').textContent = c.name + ' · 采样泵控制器';
+      document.getElementById('hrRiskText').innerHTML = c.riskText;
+      document.getElementById('hrFrame').innerHTML = frameHtml(c.hex, 2, 'risk');
+      document.getElementById('hrCount').textContent = bytesOf(c.hex).length + ' B';
+      document.getElementById('hrDecode').innerHTML = c.decoded;
+      openSheet('high-risk-sheet');
+    } else {
+      currentPreview = key;
+      document.getElementById('pvName').textContent = c.name + ' · 发送预览';
+      document.getElementById('pvDesc').textContent = c.desc;
+      document.getElementById('pvFrame').innerHTML = frameHtml(c.hex, 2, '');
+      document.getElementById('pvCount').textContent = bytesOf(c.hex).length + ' B';
+      document.getElementById('pvDecode').innerHTML = c.decoded;
+      openSheet('preview-sheet');
+    }
+  }
+  document.querySelectorAll('[data-cmd]').forEach(function(b){ b.addEventListener('click', function(){ openCommand(b.getAttribute('data-cmd')); }); });
+  document.getElementById('pvSendBtn').addEventListener('click', function(){
+    if (disconnected) { toast('当前未连接，无法发送'); return; }
+    var c = CMD[currentPreview];
+    closeSheet(document.getElementById('preview-sheet'));
+    var pvHist = { label: c.name, mode: 'hex', text: payloadOf(c.hex), risk: false };
+    if (sendHexFrame(bytesOf(c.hex), c.note, false, null, pvHist)) toast('已发送：' + c.name + '（' + bytesOf(c.hex).length + ' B）');
+  });
+  bindHoldButton(document.getElementById('hrHold'), function(){
+    if (disconnected) { toast('当前未连接，无法发送'); return; }
+    var c = CMD[currentRisk];
+    closeSheet(document.getElementById('high-risk-sheet'));
+    var hrHist = { label: c.name, mode: 'hex', text: payloadOf(c.hex), risk: true };
+    if (sendHexFrame(bytesOf(c.hex), c.name, true, null, hrHist)) toast('高风险指令已发送并留痕：' + c.name);
+  }, 1500);
+  bindHoldButton(document.getElementById('estopHold'), function(){
+    if (disconnected) { toast('当前未连接，无法发送急停'); return; }
+    var c = CMD.estop;
+    closeSheet(document.getElementById('estop-sheet'));
+    var esHist = { label: '急停指令', mode: 'hex', text: payloadOf(c.hex), risk: true };
+    if (sendHexFrame(bytesOf(c.hex), '急停指令', true, null, esHist)) toast('急停指令已发送 · 请到设备端确认状态');
+  }, 1500);
+
+  // ---------- search / pause / clear ----------
+  document.getElementById('searchToggle').addEventListener('click', function(){
+    var open = termSearch.classList.toggle('hide') === false;
+    document.getElementById('searchToggle').classList.toggle('on', open);
+    if (open) { logSearchInput.focus(); }
+    else { logSearchInput.value = ''; filterLogs(''); }
+  });
+  document.getElementById('searchClose').addEventListener('click', function(){
+    termSearch.classList.add('hide'); document.getElementById('searchToggle').classList.remove('on');
+    logSearchInput.value = ''; filterLogs('');
+  });
+  function filterLogs(q){
+    q = (q || '').trim().toLowerCase();
+    var items = termLog.querySelectorAll('.log-item'), visible = 0;
+    items.forEach(function(it){
+      var ok = !q || it.textContent.toLowerCase().indexOf(q) >= 0;
+      it.style.display = ok ? '' : 'none';
+      if (ok) visible += 1;
+    });
+    var se = document.getElementById('searchEmpty'); if (se) se.classList.toggle('hide', visible !== 0 || items.length === 0);
+  }
+  logSearchInput.addEventListener('input', function(){ filterLogs(logSearchInput.value); });
+
+  var pauseToggle = document.getElementById('pauseToggle');
+  pauseToggle.addEventListener('click', function(){
+    paused = !paused;
+    pauseToggle.classList.toggle('on', paused);
+    pauseToggle.innerHTML = '<i data-icon="' + (paused ? 'play' : 'pause') + '"></i>';
+    pauseToggle.setAttribute('aria-label', paused ? '恢复自动滚动' : '暂停自动滚动');
+    hydrateIcons(pauseToggle);
+    if (!paused) { scrollBottom(); toast('已恢复自动滚动'); } else { toast('已暂停自动滚动，新日志仍会继续接收'); }
+  });
+
+  document.getElementById('confirmClearBtn').addEventListener('click', function(){
+    closeSheet(document.getElementById('clear-dialog'));
+    termLog.innerHTML = '<div class="log-empty" id="logEmpty">当前显示已清空</div>';
+    toast('已清空当前显示');
+  });
+
+  // ---------- session info / disconnect ----------
+  document.getElementById('saveSessionBtn').addEventListener('click', function(){
+    var site = document.getElementById('ssSite').value.trim() || '未填写采样点';
+    var sample = document.getElementById('ssSample').value.trim() || 'S-20261229-004';
+    var op = document.getElementById('ssOperator').value.trim() || '未填写';
+    document.getElementById('stripId').textContent = sample + ' · ' + site;
+    document.querySelector('.ss-sub').textContent = '操作人 ' + op + ' · RX ' + totals.rx + ' 帧 · TX ' + totals.tx + ' 帧';
+    closeSheet(document.getElementById('session-sheet'));
+    toast('现场信息已保存到本会话');
+  });
+  document.getElementById('disconnectBtn').addEventListener('click', function(){
+    closeSheet(document.getElementById('more-sheet'));
+    disconnected = true;
+    renderDisconnected();
+    toast('已断开连接 · 当前为“已断开”状态预览');
+  });
+
+  // safety: keep labels readable in HTML for literal backslashes in ending chips
+  renderDisconnected();
+  updateComposer();
+
+  // ---------- query driven initial state ----------
+  var sheet = QS.get('sheet');
+  if (sheet === 'preview') { openCommand('startPump'); setTimeout(scrollBottom, 40); }
+  else if (sheet === 'high-risk') { openCommand('zeroCal'); setTimeout(scrollBottom, 40); }
+  else if (sheet && document.getElementById(sheet)) { openSheet(sheet); setTimeout(scrollBottom, 40); }
+})();
+</script>
+</body>
+</html>

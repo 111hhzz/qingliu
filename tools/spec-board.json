@@ -1,0 +1,54 @@
+[
+  {
+    "name": "board-desktop",
+    "url": "http://127.0.0.1:8765/prototype/index.html",
+    "width": 1440,
+    "height": 1000,
+    "mobile": false,
+    "wait": 2.4
+  },
+  {
+    "name": "board-desktop-actions",
+    "url": "http://127.0.0.1:8765/prototype/index.html",
+    "width": 1440,
+    "height": 1000,
+    "mobile": false,
+    "wait": 2.4,
+    "js": "window.scrollTo(0, 880)"
+  },
+  {
+    "name": "board-desktop-gallery",
+    "url": "http://127.0.0.1:8765/prototype/index.html",
+    "width": 1440,
+    "height": 1000,
+    "mobile": false,
+    "wait": 2.4,
+    "js": "var g=document.getElementById('stateGrid'); window.scrollTo(0, g.getBoundingClientRect().top + window.scrollY - 90)"
+  },
+  {
+    "name": "board-desktop-modal",
+    "url": "http://127.0.0.1:8765/prototype/index.html",
+    "width": 1440,
+    "height": 1000,
+    "mobile": false,
+    "wait": 2.2,
+    "js": "document.querySelector('.pcard[data-id=\"04\"] [data-role=\"zoom\"]').click()"
+  },
+  {
+    "name": "board-narrow",
+    "url": "http://127.0.0.1:8765/prototype/index.html",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 2.4
+  },
+  {
+    "name": "board-narrow-modal",
+    "url": "http://127.0.0.1:8765/prototype/index.html",
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "wait": 2.2,
+    "js": "document.querySelector('.pcard[data-id=\"04\"] [data-role=\"zoom\"]').click()"
+  }
+]

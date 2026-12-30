@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>协议工具 · 清流串口原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/proto.css">
+</head>
+<body data-page="protocol">
+<div class="stage">
+  <div class="bezel">
+    <div class="phone">
+      <div class="statusbar"><span class="time">00:18</span><span class="punch"></span><span class="sysicons"><i data-icon="signal" class="ic"></i><span class="batt"></span></span></div>
+
+      <main class="app">
+        <div class="page">
+          <div class="page-head">
+            <div><div class="h1">协议工具</div></div>
+          </div>
+
+          <div class="seg" data-toggle-group id="toolTabs">
+            <button type="button" class="active" data-value="check" aria-pressed="true"><i data-icon="shield-check"></i>校验 / 组帧</button>
+            <button type="button" data-value="modbus" aria-pressed="false"><i data-icon="cpu"></i>Modbus 主站</button>
+          </div>
+
+          <!-- 校验 / 组帧 -->
+          <div id="panelCheck">
+            <div class="section-label"><span>帧校验与组帧</span></div>
+            <div class="card" style="padding:13px 14px">
+              <div class="field flat" style="padding:9px 11px">
+                <label class="label" for="csInput" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:3px">待校验数据（HEX）</label>
+                <textarea class="input mono" id="csInput" rows="2" spellcheck="false" autocomplete="off" style="min-height:48px;font-size:13.5px;line-height:1.6">01 03 00 00 00 02</textarea>
+              </div>
+              <div class="tiny dim mt-6" id="csInputHint" style="min-height:17px">6 字节 · 0x01 0x03 0x00 0x00 0x00 0x02</div>
+
+              <div class="tiny dim mt-10 mb-4">校验算法</div>
+              <div class="chips" data-toggle-group id="csAlgo">
+                <button class="chip sm active" type="button" data-value="CRC16-Modbus">CRC16-Modbus</button>
+                <button class="chip sm" type="button" data-value="CRC8">CRC8</button>
+                <button class="chip sm" type="button" data-value="XOR">XOR</button>
+                <button class="chip sm" type="button" data-value="SUM">累加和</button>
+              </div>
+
+              <div class="flex items-center gap-8 mt-10">
+                <span class="tiny dim nowrap">字节序</span>
+                <div class="seg compact on-white" data-toggle-group id="csOrder" style="flex:1">
+                  <button type="button" class="active" data-value="little">小端 · 低字节在前</button>
+                  <button type="button" data-value="big">大端 · 高字节在前</button>
+                </div>
+              </div>
+
+              <div class="flex gap-8 mt-8">
+                <div class="field flat flex-1" style="padding:7px 10px"><label class="label" for="csHead" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:2px">帧头（可选 HEX）</label><input class="input mono" id="csHead" placeholder="如 AA 55" style="font-size:12.5px" autocomplete="off" spellcheck="false"></div>
+                <div class="field flat flex-1" style="padding:7px 10px"><label class="label" for="csTail" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:2px">帧尾（可选 HEX）</label><input class="input mono" id="csTail" placeholder="如 0D 0A" style="font-size:12.5px" autocomplete="off" spellcheck="false"></div>
+              </div>
+            </div>
+
+            <div class="result-box mt-10" aria-live="polite">
+              <div class="rb-head"><span class="rb-title">组帧结果</span><span class="rb-sub" id="csCount">10 B</span></div>
+              <div class="frame-bar" id="csFrame"></div>
+              <div class="rb-decode" id="csDetail" style="font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.74);margin-top:9px"></div>
+              <div class="rb-foot">
+                <button class="btn btn-dark-ghost" type="button" id="copyFrameBtn"><i data-icon="copy"></i>复制 HEX</button>
+                <a class="btn btn-white" href="04-terminal.html"><i data-icon="terminal"></i>去终端发送</a>
+              </div>
+            </div>
+
+            <div class="section-label"><span>校验已有帧</span></div>
+            <div class="card" style="padding:13px 14px">
+              <div class="field flat" style="padding:9px 11px">
+                <label class="label" for="vfInput" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:3px">完整帧（HEX）</label>
+                <textarea class="input mono" id="vfInput" rows="2" spellcheck="false" autocomplete="off" style="min-height:48px;font-size:13.5px;line-height:1.6">01 03 04 00 F5 00 64 EB EA</textarea>
+              </div>
+              <div class="notice green mt-10" id="vfResult" style="padding:10px 12px"><i data-icon="check-circle"></i><div></div></div>
+            </div>
+
+          </div>
+
+          <!-- Modbus 主站 -->
+          <div id="panelModbus" class="hide">
+            <div class="section-label"><span>请求构造</span></div>
+            <div class="card" style="padding:13px 14px">
+              <div class="tiny dim mb-6">功能码</div>
+              <div class="fn-grid" data-toggle-group id="mbFnGroup">
+                <button class="chip sm active" type="button" data-value="03">03 读保持寄存器</button>
+                <button class="chip sm" type="button" data-value="04">04 读输入寄存器</button>
+                <button class="chip sm" type="button" data-value="06">06 写单寄存器</button>
+                <button class="chip sm" type="button" data-value="10">10 写多寄存器</button>
+              </div>
+
+              <div class="flex gap-8 mt-10">
+                <div class="field flat flex-1" style="padding:7px 10px">
+                  <label class="label" for="mbAddr" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:1px">从站地址（1–247）</label>
+                  <input class="input mono" id="mbAddr" value="1" inputmode="numeric" style="font-size:13px" autocomplete="off">
+                </div>
+                <div class="field flat flex-1" style="padding:7px 10px">
+                  <label class="label" for="mbStart" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:1px">起始地址</label>
+                  <input class="input mono" id="mbStart" value="0" inputmode="numeric" style="font-size:13px" autocomplete="off">
+                </div>
+              </div>
+
+              <div id="mbReadWrap" class="flex gap-8 mt-8">
+                <div class="field flat flex-1" style="padding:7px 10px">
+                  <label class="label" for="mbQty" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:1px">寄存器数量</label>
+                  <input class="input mono" id="mbQty" value="2" inputmode="numeric" style="font-size:13px" autocomplete="off">
+                </div>
+                <div class="flex-1"></div>
+              </div>
+
+              <div id="mbValWrap" class="flex gap-8 mt-8 hide">
+                <div class="field flat flex-1" style="padding:7px 10px">
+                  <label class="label" for="mbVal" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:1px">写入值</label>
+                  <input class="input mono" id="mbVal" value="1" inputmode="text" style="font-size:13px" autocomplete="off" spellcheck="false">
+                </div>
+              </div>
+
+              <div id="mbWriteNWrap" class="hide mt-8">
+                <div class="field flat" style="padding:7px 10px">
+                  <label class="label" for="mbVals" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:1px">写入值（HEX）</label>
+                  <input class="input mono" id="mbVals" value="00 01 00 02" style="font-size:13px" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="flex gap-8 mt-8">
+                  <div class="field flat" style="padding:7px 10px;width:132px;flex:none">
+                    <label class="label" for="mbQty10" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:1px">寄存器数量</label>
+                    <input class="input mono" id="mbQty10" value="2" inputmode="numeric" style="font-size:13px" autocomplete="off">
+                  </div>
+                  <div class="flex-1"></div>
+                </div>
+              </div>
+              <div class="tiny dim mt-8" id="mbHint"></div>
+            </div>
+
+            <div class="result-box mt-10" aria-live="polite">
+              <div class="rb-head"><span class="rb-title">将发送的请求帧</span><span class="rb-sub" id="mbReqCount">8 B</span></div>
+              <div class="frame-bar" id="mbReqFrame"></div>
+              <div class="rb-decode" id="mbReqDetail" style="font-size:11.5px;line-height:1.55;color:rgba(255,255,255,.74);margin-top:9px"></div>
+              <div class="rb-foot">
+                <button class="btn btn-dark-ghost" type="button" id="copyReqBtn"><i data-icon="copy"></i>复制 HEX</button>
+                <button class="btn btn-white" type="button" id="mbSendBtn"><i data-icon="send"></i>通过当前设备发送</button>
+              </div>
+            </div>
+
+            <div class="section-label"><span>响应解析</span></div>
+            <div class="card" id="mbRespCard" style="padding:13px 14px">
+              <div class="flex items-center gap-8">
+                <div class="row-icon bg-teal"><i data-icon="activity"></i></div>
+                <div class="flex-1 min-w-0">
+                  <div class="row-title" id="mbRespTitle">从站 1 · 功能 03 · 2 个寄存器</div>
+                </div>
+              </div>
+              <div class="reg-table mt-8" id="mbRegTable"></div>
+              <div class="cmd-frames mt-8">
+                <div class="frame-bar" id="mbRespFrame"></div>
+              </div>
+              <div class="tiny dim mt-8" id="mbRespNote"></div>
+            </div>
+            <div id="mbRespError" class="notice red mt-10 hide"><i data-icon="alert"></i><div>请求参数有误</div></div>
+
+            <div class="section-label"><span>异常码</span></div>
+            <div class="card" style="padding:12px 14px">
+              <div class="ex-legend">
+                <span class="code">01</span><span>非法功能：从站不支持该功能码</span>
+                <span class="code">02</span><span>非法数据地址：寄存器地址或数量超出范围</span>
+                <span class="code">03</span><span>非法数据值：写入值或数量不被接受</span>
+                <span class="code">04</span><span>从站设备故障：执行时发生不可恢复错误</span>
+                <span class="code">05</span><span>确认：请求已接受，正在处理</span>
+                <span class="code">06</span><span>从站设备忙：稍后重试</span>
+              </div>
+              <div class="tiny dim mt-8">示例：<span class="mono">01 86 02 C3 A1</span> → 非法数据地址</div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <nav class="bottom-tabs" aria-label="主导航">
+        <a class="tab" href="01-home.html"><span class="tab-ic"><i data-icon="bluetooth"></i></span><span>设备</span></a>
+        <a class="tab" href="09-logs.html"><span class="tab-ic"><i data-icon="history"></i></span><span>记录</span></a>
+        <a class="tab active" href="08-protocol-tools.html"><span class="tab-ic"><i data-icon="sliders"></i></span><span>工具</span></a>
+        <a class="tab" href="12-settings.html"><span class="tab-ic"><i data-icon="settings"></i></span><span>设置</span></a>
+      </nav>
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/proto.js"></script>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  // ---------- shared helpers ----------
+  function crc16modbus(bytes){ var crc=0xFFFF; for (var i=0;i<bytes.length;i++){ crc^=bytes[i]; for(var j=0;j<8;j++) crc=(crc&1)?((crc>>1)^0xA001):(crc>>1); } return crc&0xFFFF; }
+  function crc8atm(bytes){ var crc=0; for(var i=0;i<bytes.length;i++){ crc^=bytes[i]; for(var j=0;j<8;j++) crc=(crc&0x80)?(((crc<<1)^0x07)&0xFF):((crc<<1)&0xFF); } return crc&0xFF; }
+  function xorSum(bytes){ var x=0; bytes.forEach(function(b){ x^=b; }); return x&0xFF; }
+  function addSum(bytes){ var s=0; bytes.forEach(function(b){ s=(s+b)&0xFF; }); return s; }
+  function hh(b){ return ('0'+b.toString(16).toUpperCase()).slice(-2); }
+  function hx(bytes){ return bytes.map(hh).join(' '); }
+  function parseHex(str){
+    var clean=(str||'').trim().replace(/0x/ig,'').replace(/[\s,;:\-]+/g,'');
+    if(clean==='') return { ok:true, bytes:[], empty:true };
+    if(!/^[0-9a-fA-F]+$/.test(clean)) return { ok:false, error:'只能包含 0-9、A-F 和分隔空格' };
+    if(clean.length%2!==0) return { ok:false, error:'HEX 字节必须是偶数位，例如 01 03' };
+    return { ok:true, bytes:clean.match(/.{2}/g).map(function(x){ return parseInt(x,16); }), empty:false };
+  }
+  function checksum(data, algo, order){
+    if(algo==='CRC16-Modbus'){ var c=crc16modbus(data); return order==='little'?[c&0xFF,(c>>8)&0xFF]:[(c>>8)&0xFF,c&0xFF]; }
+    if(algo==='CRC8') return [crc8atm(data)];
+    if(algo==='XOR') return [xorSum(data)];
+    if(algo==='SUM') return [addSum(data)];
+    return [];
+  }
+  function checksumValue(data, algo, order){
+    if(algo==='CRC16-Modbus'){ var c=crc16modbus(data); return { label:'CRC-16/MODBUS', value:'0x' + ('000'+c.toString(16).toUpperCase()).slice(-4), bytes: order==='little'?[c&0xFF,(c>>8)&0xFF]:[(c>>8)&0xFF,c&0xFF], orderNote: order==='little'?'小端 · 低字节在前':'大端 · 高字节在前' }; }
+    if(algo==='CRC8') return { label:'CRC-8/ATM', value:'0x' + hh(crc8atm(data)), bytes:[crc8atm(data)], orderNote:'1 字节，无字节序' };
+    if(algo==='XOR') return { label:'XOR 异或校验', value:'0x' + hh(xorSum(data)), bytes:[xorSum(data)], orderNote:'1 字节，无字节序' };
+    if(algo==='SUM') return { label:'累加和（低 8 位）', value:'0x' + hh(addSum(data)), bytes:[addSum(data)], orderNote:'1 字节，无字节序' };
+    return null;
+  }
+  function highlightFrame(head, data, crc, tail){
+    var out='';
+    head.forEach(function(b){ out += '<span class="byte hd">' + hh(b) + '</span>'; });
+    data.forEach(function(b){ out += '<span class="byte">' + hh(b) + '</span>'; });
+    crc.forEach(function(b){ out += '<span class="byte crc">' + hh(b) + '</span>'; });
+    tail.forEach(function(b){ out += '<span class="byte hd">' + hh(b) + '</span>'; });
+    return out;
+  }
+  function copyText(text, okMsg){
+    if (!text) { toast('没有可复制的内容'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg || '已复制到剪贴板'); }).catch(fallback);
+    } else fallback();
+    function fallback(){
+      try { var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); var ok=document.execCommand('copy'); ta.remove(); toast(ok ? (okMsg || '已复制到剪贴板') : '复制失败，请手动选择文本'); }
+      catch(e){ toast('复制失败，请手动选择文本'); }
+    }
+  }
+
+  // ---------- tabs ----------
+  var tabs = $('toolTabs');
+  function showTab(v){
+    $('panelCheck').classList.toggle('hide', v !== 'check');
+    $('panelModbus').classList.toggle('hide', v !== 'modbus');
+    tabs.querySelectorAll('button').forEach(function(b){ var on=b.getAttribute('data-value')===v; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  }
+  tabs.addEventListener('groupchange', function(e){ showTab(e.detail.value); });
+
+  // ---------- checksum builder ----------
+  var st = { algo:'CRC16-Modbus', order:'little' };
+  var currentFrameHex = '';
+  function renderBuilder(){
+    var data=parseHex($('csInput').value), head=parseHex($('csHead').value), tail=parseHex($('csTail').value);
+    var frame=null, detail='', valid=false;
+    if(!data.ok || !head.ok || !tail.ok){
+      $('csFrame').innerHTML='<span class="byte risk">HEX 格式有误</span>';
+      var msg=!data.ok ? data.error : (!head.ok ? '帧头：'+head.error : '帧尾：'+tail.error);
+      $('csDetail').textContent=msg; $('csCount').textContent='—'; $('csInputHint').textContent='格式有误：'+msg; $('csInputHint').style.color='var(--red-2)';
+      currentFrameHex='';
+      $('copyFrameBtn').disabled=true;
+    } else if(data.empty){
+      $('csFrame').innerHTML='<span class="byte">等待输入数据</span>';
+      $('csDetail').textContent='输入 HEX 字节后自动组帧'; $('csCount').textContent='—'; $('csInputHint').textContent='尚未输入数据'; $('csInputHint').style.color='var(--ink-3)';
+      currentFrameHex=''; $('copyFrameBtn').disabled=true;
+    } else {
+      var info=checksumValue(data.bytes, st.algo, st.order), cs=checksum(data.bytes, st.algo, st.order);
+      frame=head.bytes.concat(data.bytes, cs, tail.bytes);
+      currentFrameHex=hx(frame);
+      $('csFrame').innerHTML=highlightFrame(head.bytes, data.bytes, cs, tail.bytes);
+      $('csCount').textContent=frame.length+' B';
+      $('csDetail').innerHTML='<b>'+info.label+'</b> = <b>'+info.value+'</b> → '+info.orderNote+' <b>'+hx(info.bytes)+'</b>' + (head.bytes.length?' · 帧头 '+hx(head.bytes):'') + (tail.bytes.length?' · 帧尾 '+hx(tail.bytes):'');
+      $('csInputHint').textContent=data.bytes.length+' 字节 · 0x' + data.bytes.map(hh).join(' 0x'); $('csInputHint').style.color='var(--ink-3)';
+      $('copyFrameBtn').disabled=false;
+    }
+    renderVerify();
+  }
+  function renderVerify(){
+    var box=$('vfResult'), data=parseHex($('csInput').value), head=parseHex($('csHead').value), tail=parseHex($('csTail').value);
+    if(!data.ok || !head.ok || !tail.ok){
+      box.className='notice plain mt-10'; box.innerHTML='<i data-icon="info"></i><div>先修正上方 HEX 格式</div>'; hydrateIcons(box); return;
+    }
+    var raw=parseHex($('vfInput').value);
+    if(!raw.ok || raw.empty){
+      box.className='notice plain mt-10'; box.innerHTML='<i data-icon="info"></i><div>' + (!raw.ok ? '完整帧 HEX 格式有误：' + raw.error : '输入完整帧后自动校验') + '</div>'; hydrateIcons(box); return;
+    }
+    var bytes=raw.bytes.slice();
+    if(head.bytes.length){
+      var match=true; for(var i=0;i<head.bytes.length;i++){ if(bytes[i]!==head.bytes[i]) match=false; }
+      if(match) bytes=bytes.slice(head.bytes.length);
+    }
+    if(tail.bytes.length){
+      var match2=bytes.length>=tail.bytes.length; for(var j=0;j<tail.bytes.length && match2;j++){ if(bytes[bytes.length-tail.bytes.length+j]!==tail.bytes[j]) match2=false; }
+      if(match2) bytes=bytes.slice(0, bytes.length-tail.bytes.length);
+    }
+    var csLen=checksum(data.bytes, st.algo, st.order).length;
+    if(bytes.length<=csLen){
+      box.className='notice red mt-10'; box.innerHTML='<i data-icon="x-circle"></i><div>帧长度不足：除校验字节外没有可校验的数据。</div>'; hydrateIcons(box); return;
+    }
+    var payload=bytes.slice(0, bytes.length-csLen), got=bytes.slice(bytes.length-csLen), want=checksum(payload, st.algo, st.order);
+    var ok=got.length===want.length && got.every(function(b,i){ return b===want[i]; });
+    if(ok){
+      box.className='notice green mt-10';
+      box.innerHTML='<i data-icon="check-circle"></i><div><b>校验通过</b> · 数据 '+payload.length+' 字节 · 校验字节 <span class="mono">'+hx(got)+'</span> 与 '+st.algo+' 计算值一致。</div>';
+    } else {
+      box.className='notice red mt-10';
+      box.innerHTML='<i data-icon="x-circle"></i><div><b>校验失败</b> · 数据 '+payload.length+' 字节 · 帧末校验字节 <span class="mono">'+hx(got)+'</span>，按 '+st.algo+' 计算应为 <span class="mono">'+hx(want)+'</span></div>';
+    }
+    hydrateIcons(box);
+  }
+  ['csInput','csHead','csTail','vfInput'].forEach(function(id){ $(id).addEventListener('input', renderBuilder); });
+  $('csAlgo').addEventListener('groupchange', function(e){ st.algo=e.detail.value; renderBuilder(); });
+  $('csOrder').addEventListener('groupchange', function(e){ st.order=e.detail.value; renderBuilder(); });
+  $('copyFrameBtn').addEventListener('click', function(){ copyText(currentFrameHex, '已复制 ' + (currentFrameHex ? currentFrameHex.split(' ').length : 0) + ' B'); });
+
+  // ---------- Modbus master ----------
+  var mb = { fn:'03' };
+  var reqHex='', respHex='';
+  function readInt(str){ var s=(str||'').trim(); if(s==='') return NaN; if(/^0x[0-9a-f]+$/i.test(s)) return parseInt(s,16); if(/^\d+$/.test(s)) return parseInt(s,10); return NaN; }
+  function renderModbus(){
+    var fn=mb.fn;
+    $('mbReadWrap').classList.toggle('hide', !(fn==='03'||fn==='04'));
+    $('mbValWrap').classList.toggle('hide', fn!=='06');
+    $('mbWriteNWrap').classList.toggle('hide', fn!=='10');
+    $('mbHint').textContent = fn==='03' ? '地址 0 对应 40001' : fn==='04' ? '地址 0 对应 30001' : '';
+
+    var addr=readInt($('mbAddr').value), start=readInt($('mbStart').value), qty, val, pdu=null, err='';
+    if(!Number.isInteger(addr) || addr<1 || addr>247) err='从站地址需为 1–247 的整数';
+    else if(!Number.isInteger(start) || start<0 || start>65535) err='起始地址需为 0–65535 的整数';
+    if(!err){
+      if(fn==='03'||fn==='04'){
+        qty=readInt($('mbQty').value);
+        if(!Number.isInteger(qty) || qty<1 || qty>8) err='寄存器数量需为 1–8 的整数（演示限制）';
+        else pdu=[addr, parseInt(fn,16), start>>8, start&255, qty>>8, qty&255];
+      } else if(fn==='06'){
+        val=readInt($('mbVal').value);
+        if(!Number.isInteger(val) || val<0 || val>65535) err='写入值需为 0–65535 的整数（可用 0x 前缀）';
+        else pdu=[addr, 0x06, start>>8, start&255, val>>8, val&255];
+      } else {
+        qty=readInt($('mbQty10').value);
+        var pb=parseHex($('mbVals').value);
+        if(!Number.isInteger(qty) || qty<1 || qty>8) err='寄存器数量需为 1–8 的整数（演示限制）';
+        else if(!pb.ok) err='写入值格式有误：'+pb.error;
+        else if(pb.bytes.length !== qty*2) err='写入值字节数（'+pb.bytes.length+'）需等于 数量 × 2（'+(qty*2)+'）';
+        else pdu=[addr, 0x10, start>>8, start&255, qty>>8, qty&255, qty*2].concat(pb.bytes);
+      }
+    }
+    if(err){
+      reqHex=''; respHex='';
+      $('mbReqFrame').innerHTML='<span class="byte risk">参数有误</span>'; $('mbReqCount').textContent='—'; $('mbReqDetail').textContent=err;
+      $('mbRespCard').classList.add('hide'); $('mbRespError').classList.remove('hide');
+      return;
+    }
+    $('mbRespCard').classList.remove('hide'); $('mbRespError').classList.add('hide');
+    var crc=crc16modbus(pdu), req=pdu.concat([crc&255, crc>>8]);
+    reqHex=hx(req);
+    $('mbReqFrame').innerHTML=highlightFrame([], req.slice(0,-2), req.slice(-2), []);
+    $('mbReqCount').textContent=req.length+' B';
+    var fnNames={'03':'读保持寄存器','04':'读输入寄存器','06':'写单寄存器','10':'写多寄存器'};
+    var detail='<b>从站 '+addr+' · 功能 '+fn+' '+fnNames[fn]+'</b> · 起始 '+start;
+    if(fn==='03'||fn==='04') detail+=' · 数量 '+qty;
+    if(fn==='06') detail+=' · 写入值 '+val+' (0x'+('0000'+val.toString(16).toUpperCase()).slice(-4)+')';
+    if(fn==='10') detail+=' · 数量 '+qty+' · 数据 '+hx(pb.bytes);
+    detail+=' · CRC16 0x'+('000'+crc.toString(16).toUpperCase()).slice(-4)+'（小端 '+hh(crc&255)+' '+hh(crc>>8)+'）';
+    $('mbReqDetail').innerHTML=detail;
+
+    // simulated response
+    var respPdu, title, rowsHtml='', note='';
+    var sample=[245,100,182,64,310,0,88,512];
+    if(fn==='03'||fn==='04'){
+      var base=(fn==='03'?40001:30001)+start;
+      respPdu=[addr, parseInt(fn,16), qty*2];
+      for(var i=0;i<qty;i++){ var v=sample[i%sample.length]; respPdu.push(v>>8, v&255); rowsHtml += '<div class="reg-row"><span class="ra">'+(base+i)+'</span><span class="rh">0x'+('0000'+(start+i).toString(16).toUpperCase()).slice(-4)+' · 0x'+('0000'+v.toString(16).toUpperCase()).slice(-4)+'</span><span class="rv">'+v+'</span></div>'; }
+      title='从站 '+addr+' · 功能 '+fn+' · '+qty+' 个寄存器';
+      note='';
+    } else if(fn==='06'){
+      respPdu=pdu.slice();
+      var base2=40001+start;
+      rowsHtml='<div class="reg-row"><span class="ra">'+base2+'</span><span class="rh">0x'+('0000'+start.toString(16).toUpperCase()).slice(-4)+' · 0x'+('0000'+val.toString(16).toUpperCase()).slice(-4)+'</span><span class="rv">'+val+'</span></div>';
+      title='写入成功 · 从站 '+addr+' · 功能 06 · 1 个寄存器';
+      note='设备回显与请求一致';
+    } else {
+      respPdu=[addr, 0x10, start>>8, start&255, qty>>8, qty&255];
+      var base3=40001+start;
+      for(var k=0;k<qty;k++){ var vv=(pb.bytes[k*2]<<8)|pb.bytes[k*2+1]; rowsHtml += '<div class="reg-row"><span class="ra">'+(base3+k)+'</span><span class="rh">0x'+('0000'+(start+k).toString(16).toUpperCase()).slice(-4)+' · 0x'+('0000'+vv.toString(16).toUpperCase()).slice(-4)+'</span><span class="rv">'+vv+'</span></div>'; }
+      title='写入成功 · 从站 '+addr+' · 功能 10 · '+qty+' 个寄存器';
+      note='回显从站、功能码、起始地址与数量';
+    }
+    var rcrc=crc16modbus(respPdu), resp=respPdu.concat([rcrc&255, rcrc>>8]); respHex=hx(resp);
+    $('mbRespTitle').textContent=title;
+    $('mbRegTable').innerHTML=rowsHtml;
+    $('mbRespFrame').innerHTML=highlightFrame([], resp.slice(0,-2), resp.slice(-2), []);
+    $('mbRespNote').textContent=(note ? note + ' · ' : '') + '共 ' + resp.length + ' 字节';
+  }
+  $('mbFnGroup').addEventListener('groupchange', function(e){ mb.fn=e.detail.value; renderModbus(); });
+  ['mbAddr','mbStart','mbQty','mbVal','mbQty10','mbVals'].forEach(function(id){ $(id).addEventListener('input', renderModbus); });
+  $('copyReqBtn').addEventListener('click', function(){ copyText(reqHex, '已复制 ' + (reqHex ? reqHex.split(' ').length : 0) + ' B'); });
+  $('mbSendBtn').addEventListener('click', function(){
+    if(!reqHex){ toast('请先修正请求参数'); return; }
+    toast('原型演示：发送 ' + reqHex.split(' ').length + ' B');
+  });
+
+  // init
+  renderBuilder();
+  renderModbus();
+  if (QS.get('tab') === 'modbus') showTab('modbus');
+  if (QS.get('fn')) {
+    var fnBtn = document.querySelector('#mbFnGroup button[data-value="' + QS.get('fn') + '"]');
+    if (fnBtn) { $('mbFnGroup').querySelectorAll('button').forEach(function(b){ b.classList.toggle('active', b === fnBtn); }); mb.fn = QS.get('fn'); renderModbus(); }
+  }
+  if (QS.get('sheet') && $(QS.get('sheet'))) openSheet(QS.get('sheet'));
+})();
+</script>
+</body>
+</html>

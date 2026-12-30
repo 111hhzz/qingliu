@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>编辑快捷命令 · 清流串口原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/proto.css">
+</head>
+<body data-page="command-edit">
+<div class="stage">
+  <div class="bezel">
+    <div class="phone">
+      <div class="statusbar"><span class="time">00:18</span><span class="punch"></span><span class="sysicons"><i data-icon="signal" class="ic"></i><span class="batt"></span></span></div>
+
+      <main class="app no-scroll">
+        <div class="topbar">
+          <a class="iconbtn" href="05-commands.html" aria-label="返回快捷命令"><i data-icon="chevron-left"></i></a>
+          <div class="tb-title"><h1>编辑命令</h1></div>
+          <div class="tb-side"><button class="iconbtn ghost" type="button" id="helpBtn" aria-label="编辑说明"><i data-icon="info"></i></button></div>
+        </div>
+
+        <div class="scroll-body">
+          <div class="page">
+            <!-- 实时预览 -->
+            <div class="payload-box" aria-live="polite">
+              <div class="pb-label"><span>实际发送字节 · 实时预览</span><span class="mono" id="pvCount">8 B</span></div>
+              <div class="frame-bar" id="liveFrame"></div>
+              <div class="pb-decode" id="liveDecode"></div>
+            </div>
+            <div class="tiny dim mt-6" id="liveHint" style="min-height:18px;padding:0 4px"></div>
+
+            <div class="section-label"><span>基本信息</span></div>
+            <div class="card" style="padding:12px 14px">
+              <div class="field flat" style="padding:8px 12px">
+                <label class="label" for="cmdName">命令名称</label>
+                <input class="input" id="cmdName" value="启动采样泵" maxlength="24" autocomplete="off">
+              </div>
+              <div class="row" style="padding:10px 0 6px;min-height:44px;gap:8px">
+                <span class="row-title" style="font-size:13px;color:var(--ink-2)">分组</span>
+                <span class="spacer"></span>
+                <select class="bare" id="cmdGroup" aria-label="命令分组">
+                  <option selected>采样控制</option>
+                  <option>校准</option>
+                  <option>安全</option>
+                  <option>自定义</option>
+                </select>
+              </div>
+              <div class="field flat mt-6" style="padding:8px 12px">
+                <label class="label" for="cmdNote">备注</label>
+                <textarea class="input" id="cmdNote" rows="2" style="min-height:48px;font-size:13.5px;font-weight:500">启动采样泵，默认 1 档。</textarea>
+              </div>
+            </div>
+
+            <div class="section-label"><span>指令内容</span></div>
+            <div class="card" style="padding:13px 14px">
+              <div class="seg" data-toggle-group id="contentMode" style="margin-bottom:10px">
+                <button type="button" data-value="text" aria-pressed="false"><i data-icon="file-text"></i>文本</button>
+                <button type="button" data-value="hex" class="active" aria-pressed="true"><i data-icon="hash"></i>HEX</button>
+              </div>
+
+              <div id="hexPanel">
+                <div class="field flat" id="hexField" style="padding:9px 11px">
+                  <label class="label" for="hexInput" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:3px">HEX 字节</label>
+                  <textarea class="input mono" id="hexInput" rows="3" spellcheck="false" autocomplete="off" style="min-height:62px;font-size:14px;line-height:1.6">01 06 00 0A 00 01</textarea>
+                </div>
+                <div class="hint tiny" id="hexHint" style="color:var(--ink-3);margin-top:6px;line-height:1.5">成对 0-9 / A-F，空格可选</div>
+              </div>
+
+              <div id="textPanel" class="hide">
+                <div class="field flat" style="padding:9px 11px">
+                  <label class="label" for="textInput" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:3px">文本内容</label>
+                  <textarea class="input" id="textInput" rows="2" spellcheck="false" autocomplete="off" style="min-height:52px;font-weight:550">PUMP:ON</textarea>
+                </div>
+                <div class="tiny dim mt-8 mb-4">字符编码</div>
+                <div class="chips" data-toggle-group id="editEnc">
+                  <button class="chip sm active" type="button" data-value="UTF-8">UTF-8</button>
+                  <button class="chip sm" type="button" data-value="ASCII">ASCII</button>
+                  <button class="chip sm" type="button" data-value="GBK">GBK</button>
+                </div>
+                <div class="tiny dim mt-8 mb-4">行结束符</div>
+                <div class="chips" data-toggle-group id="editEnding">
+                  <button class="chip sm" type="button" data-value="none">无</button>
+                  <button class="chip sm" type="button" data-value="lf">\n</button>
+                  <button class="chip sm active" type="button" data-value="crlf">\r\n</button>
+                  <button class="chip sm" type="button" data-value="cr">\r</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-label"><span>校验与组帧</span></div>
+            <div class="card" style="padding:13px 14px">
+              <div class="tiny dim mb-6">自动追加校验</div>
+              <div class="chips" data-toggle-group id="editCrc">
+                <button class="chip sm" type="button" data-value="none">无</button>
+                <button class="chip sm active" type="button" data-value="CRC16-Modbus">CRC16-Modbus</button>
+                <button class="chip sm" type="button" data-value="CRC8">CRC8</button>
+                <button class="chip sm" type="button" data-value="XOR">XOR</button>
+                <button class="chip sm" type="button" data-value="SUM">累加和</button>
+              </div>
+              <div class="flex items-center gap-8 mt-10">
+                <span class="tiny dim nowrap">字节序</span>
+                <div class="seg compact on-white" data-toggle-group id="editOrder" style="flex:1">
+                  <button type="button" class="active" data-value="little">小端 · 低字节在前</button>
+                  <button type="button" data-value="big">大端 · 高字节在前</button>
+                </div>
+              </div>
+              <div class="flex gap-8 mt-8">
+                <div class="field flat flex-1" style="padding:7px 10px"><label class="label" for="editHead" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:2px">帧头（可选 HEX）</label><input class="input mono" id="editHead" placeholder="如 AA 55" style="font-size:12.5px" autocomplete="off" spellcheck="false"></div>
+                <div class="field flat flex-1" style="padding:7px 10px"><label class="label" for="editTail" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:2px">帧尾（可选 HEX）</label><input class="input mono" id="editTail" placeholder="如 0D 0A" style="font-size:12.5px" autocomplete="off" spellcheck="false"></div>
+              </div>
+            </div>
+
+            <div class="section-label"><span>安全</span></div>
+            <div class="card" style="padding:13px 14px">
+              <div class="tiny dim mb-6">风险等级</div>
+              <div class="seg" data-toggle-group id="riskSeg" style="background:var(--surface-3)">
+                <button type="button" class="active" data-value="normal" aria-pressed="true"><i data-icon="check-circle"></i>普通指令</button>
+                <button type="button" data-value="risk" aria-pressed="false"><i data-icon="alert"></i>高风险指令</button>
+              </div>
+              <div class="row" style="padding:12px 0 2px;min-height:48px">
+                <div class="row-main"><div class="row-title" style="font-size:13.5px">发送前预览</div><div class="row-sub" id="previewSub">发送前显示实际字节与目标设备</div></div>
+                <button class="switch" type="button" role="switch" aria-checked="true" id="previewSwitch" aria-label="发送前预览"></button>
+              </div>
+              <div id="riskBox" class="hide mt-8">
+                <div class="risk-banner" style="margin-bottom:8px"><i data-icon="alert"></i><div><b>高风险指令需按住 1.5 秒确认，不可加入自动任务。</b>发送前显示原始 HEX 与目标设备。</div></div>
+                <div class="field flat" style="padding:8px 11px">
+                  <label class="label" for="riskDesc" style="font-size:10.5px;color:var(--ink-3);display:block;margin-bottom:2px">风险说明</label>
+                  <textarea class="input" id="riskDesc" rows="2" style="min-height:46px;font-size:12.5px;font-weight:500" placeholder="例如：会改变传感器校准参数"></textarea>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="bottom-bar">
+          <button class="btn btn-danger-soft" type="button" data-open-sheet="delete-dialog" aria-label="删除命令" style="flex:none;width:48px;padding:0"><i data-icon="trash"></i></button>
+          <button class="btn btn-primary" type="button" id="saveBtn" style="flex:1"><i data-icon="check"></i>保存命令</button>
+        </div>
+      </main>
+
+      <div class="sheet-layer dialog" id="delete-dialog" aria-hidden="true">
+        <div class="scrim"></div>
+        <div class="sheet" role="alertdialog" aria-modal="true" aria-label="删除命令">
+          <div class="dialog-ic bg-red"><i data-icon="trash"></i></div>
+          <div class="dialog-title" id="delTitle">删除「启动采样泵」？</div>
+          <div class="dialog-desc">删除后不影响历史日志；顺序任务中的引用会失效。</div>
+          <div class="dialog-actions"><button class="btn btn-secondary" type="button" data-close-sheet>取消</button><a class="btn btn-danger" href="05-commands.html" id="delLink">删除</a></div>
+        </div>
+      </div>
+
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/proto.js"></script>
+<script>
+(function(){
+  var state = { mode:'hex', encoding:'UTF-8', ending:'crlf', crc:'CRC16-Modbus', order:'little', head:'', tail:'', risk:false };
+  var $ = function(id){ return document.getElementById(id); };
+  var frameEl = $('liveFrame'), decodeEl = $('liveDecode'), countEl = $('pvCount'), hintEl = $('liveHint'), hexField = $('hexField'), hexHint = $('hexHint');
+  var saveBtn = $('saveBtn');
+
+  function crc16modbus(bytes){ var crc=0xFFFF; for (var i=0;i<bytes.length;i++){ crc^=bytes[i]; for(var j=0;j<8;j++) crc=(crc&1)?((crc>>1)^0xA001):(crc>>1); } return crc&0xFFFF; }
+  function crc8atm(bytes){ var crc=0; for(var i=0;i<bytes.length;i++){ crc^=bytes[i]; for(var j=0;j<8;j++) crc=(crc&0x80)?(((crc<<1)^0x07)&0xFF):((crc<<1)&0xFF); } return crc&0xFF; }
+  function xorSum(bytes){ var x=0; bytes.forEach(function(b){ x^=b; }); return x&0xFF; }
+  function addSum(bytes){ var s=0; bytes.forEach(function(b){ s=(s+b)&0xFF; }); return s; }
+  function parseHex(str){
+    var clean=(str||'').trim().replace(/0x/ig,'').replace(/[\s,;:\-]+/g,'');
+    if(clean==='') return { ok:true, bytes:[], empty:true };
+    if(!/^[0-9a-fA-F]+$/.test(clean)) return { ok:false, error:'只能包含 0-9、A-F 和分隔空格' };
+    if(clean.length%2!==0) return { ok:false, error:'HEX 字节必须是偶数位，例如 01 06' };
+    return { ok:true, bytes:clean.match(/.{2}/g).map(function(x){ return parseInt(x,16); }), empty:false };
+  }
+  function hh(b){ return ('0'+b.toString(16).toUpperCase()).slice(-2); }
+  function checksum(data, algo, order){
+    if(algo==='none') return [];
+    if(algo==='CRC16-Modbus'){ var c=crc16modbus(data); return order==='little'?[c&0xFF,(c>>8)&0xFF]:[(c>>8)&0xFF,c&0xFF]; }
+    if(algo==='CRC8') return [crc8atm(data)];
+    if(algo==='XOR') return [xorSum(data)];
+    if(algo==='SUM') return [addSum(data)];
+    return [];
+  }
+  function sync(container, value){
+    container.querySelectorAll('button').forEach(function(b){ var on=b.getAttribute('data-value')===value; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  }
+  function build(){
+    var head=parseHex(state.head), tail=parseHex(state.tail);
+    if(!head.ok) return { ok:false, error:'帧头格式有误：'+head.error };
+    if(!tail.ok) return { ok:false, error:'帧尾格式有误：'+tail.error };
+    var data=[], previewNote='';
+    if(state.mode==='hex'){
+      var r=parseHex($('hexInput').value);
+      if(!r.ok) return { ok:false, error:r.error, hexError:r.error };
+      data=r.bytes;
+      if(!data.length) return { ok:false, error:'请输入至少 1 个 HEX 字节', hexEmpty:true };
+    } else {
+      var raw=$('textInput').value;
+      if(raw.length===0) return { ok:false, error:'请输入文本内容' };
+      if(state.encoding==='ASCII' && /[^\x00-\x7F]/.test(raw)) return { ok:false, error:'ASCII 编码只能包含英文字符；中文请改用 UTF-8' };
+      if(state.encoding==='GBK' && /[^\x00-\x7F]/.test(raw)) return { ok:false, error:'原型仅演示 GBK 下的 ASCII 文本；正式应用由 Android 的 GBK 编码器处理中文' };
+      var bytes=Array.from(new TextEncoder().encode(raw));
+      var map={ none:[], lf:[10], crlf:[13,10], cr:[13] };
+      data=bytes.concat(map[state.ending]||[]);
+      previewNote='（文本 ' + bytes.length + ' B' + (state.ending!=='none' ? ' + 换行 ' + (map[state.ending].length) + ' B' : '') + '）';
+    }
+    var cs=checksum(data, state.crc, state.order);
+    return { ok:true, data:data, crc:cs, head:head.bytes, tail:tail.bytes, bytes:head.bytes.concat(data, cs, tail.bytes), previewNote:previewNote };
+  }
+  function render(){
+    var out=build();
+    if(!out.ok){
+      frameEl.innerHTML='<span class="byte risk">' + (out.hexError ? 'HEX 格式有误' : '待完善') + '</span>';
+      decodeEl.textContent=out.error;
+      countEl.textContent='—';
+      hintEl.textContent='';
+      saveBtn.disabled=true;
+      if(out.hexError){ hexField.classList.add('error'); hexHint.textContent='格式有误：'+out.hexError; hexHint.style.color='var(--red-2)'; }
+      else { hexField.classList.remove('error'); hexHint.textContent='成对 0-9 / A-F，空格可选'; hexHint.style.color='var(--ink-3)'; }
+      return;
+    }
+    saveBtn.disabled=false;
+    hexField.classList.remove('error'); hexHint.textContent='成对 0-9 / A-F，空格可选'; hexHint.style.color='var(--ink-3)';
+    var html='', idx=0;
+    out.head.forEach(function(b){ html+='<span class="byte hd">'+hh(b)+'</span>'; idx++; });
+    out.data.forEach(function(b){ html+='<span class="byte'+(state.risk?' risk':'')+'">'+hh(b)+'</span>'; idx++; });
+    out.crc.forEach(function(b){ html+='<span class="byte crc">'+hh(b)+'</span>'; idx++; });
+    out.tail.forEach(function(b){ html+='<span class="byte hd">'+hh(b)+'</span>'; idx++; });
+    frameEl.innerHTML=html;
+    countEl.textContent=out.bytes.length+' B';
+    var parts=[];
+    if(state.mode==='hex'){
+      parts.push(out.data.length+' 字节 HEX');
+      if(state.crc!=='none') parts.push('+ '+state.crc+'（'+(state.crc==='CRC16-Modbus'?(state.order==='little'?'小端':'大端'):'1 字节')+'）');
+    } else {
+      parts.push(state.encoding + (state.ending!=='none' ? ' · 行结束符 ' + ({lf:'\\n',crlf:'\\r\\n',cr:'\\r'}[state.ending]) : ' · 无换行'));
+      if(state.crc!=='none') parts.push('+ '+state.crc);
+    }
+    if(out.head.length) parts.push('帧头 '+state.head.toUpperCase());
+    if(out.tail.length) parts.push('帧尾 '+state.tail.toUpperCase());
+    decodeEl.innerHTML='<b>'+parts.join(' · ')+'</b>';
+    var crcLen=out.crc.length;
+    hintEl.textContent = crcLen ? ('共 ' + out.bytes.length + ' 字节 = 输入 ' + (out.bytes.length-crcLen-out.head.length-out.tail.length) + ' + 校验 ' + crcLen + (out.head.length?' + 帧头 '+out.head.length:'') + (out.tail.length?' + 帧尾 '+out.tail.length:'')) : ('共 ' + out.bytes.length + ' 字节，无校验');
+  }
+
+  // mode switch
+  $('contentMode').addEventListener('groupchange', function(e){
+    state.mode=e.detail.value;
+    $('hexPanel').classList.toggle('hide', state.mode!=='hex');
+    $('textPanel').classList.toggle('hide', state.mode!=='text');
+    state.crc = state.mode==='hex' ? 'CRC16-Modbus' : 'none';
+    sync($('editCrc'), state.crc);
+    render();
+  });
+  ['hexInput','textInput','editHead','editTail'].forEach(function(id){ $(id).addEventListener('input', function(){ state.head=$('editHead').value; state.tail=$('editTail').value; render(); }); });
+  $('editEnc').addEventListener('groupchange', function(e){ state.encoding=e.detail.value; render(); });
+  $('editEnding').addEventListener('groupchange', function(e){ state.ending=e.detail.value; render(); });
+  $('editCrc').addEventListener('groupchange', function(e){ state.crc=e.detail.value; render(); });
+  $('editOrder').addEventListener('groupchange', function(e){ state.order=e.detail.value; render(); });
+  $('riskSeg').addEventListener('groupchange', function(e){
+    state.risk = e.detail.value === 'risk';
+    $('riskBox').classList.toggle('hide', !state.risk);
+    var sw=$('previewSwitch');
+    if(state.risk){ sw.setAttribute('aria-checked','true'); sw.disabled=true; $('previewSub').textContent='始终先预览并按住 1.5 秒确认'; }
+    else { sw.disabled=false; $('previewSub').textContent='发送前显示实际字节与目标设备'; }
+    render();
+  });
+
+  // save / help / delete
+  $('saveBtn').addEventListener('click', function(){
+    var name=$('cmdName').value.trim();
+    if(!name){ toast('请填写命令名称'); $('cmdName').focus(); return; }
+    var out=build();
+    if(!out.ok){ toast(out.error); return; }
+    if(state.risk && !$('riskDesc').value.trim()){
+      // not a hard block; make the risk copy explicit
+      $('riskDesc').value='该指令会改变设备状态，请确认现场条件后再发送。';
+    }
+    location.href='05-commands.html';
+  });
+  $('helpBtn').addEventListener('click', function(){ toast('文本和 HEX 二选一；校验按输入数据计算后追加。'); });
+  var nameInput=$('cmdName');
+  ['input','change'].forEach(function(ev){ nameInput.addEventListener(ev, function(){ var n=nameInput.value.trim()||'未命名命令'; document.getElementById('delTitle').textContent='删除「'+n+'」？'; }); });
+  render();
+})();
+</script>
+</body>
+</html>

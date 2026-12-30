@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>启动与权限引导 · 清流串口原型</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/proto.css">
+</head>
+<body data-page="onboarding">
+<div class="stage">
+  <div class="bezel">
+    <div class="phone">
+      <div class="statusbar"><span class="time">00:18</span><span class="punch"></span><span class="sysicons"><i data-icon="signal" class="ic"></i><span class="batt"></span></span></div>
+
+      <main class="app no-scroll hero-soft">
+        <div class="scroll-body">
+          <div style="padding:12px 20px 22px">
+            <div class="flex items-center justify-between">
+              <div class="brandmark">
+                <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <path d="M8 29c5.5-9 10.5-9 16 0s10.5 9 16 0" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M8 20c5.5-9 10.5-9 16 0s10.5 9 16 0" stroke="rgba(255,255,255,.48)" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="8" cy="29" r="3" fill="#fff"/><circle cx="24" cy="29" r="3" fill="#fff"/><circle cx="40" cy="29" r="3" fill="#fff"/>
+                </svg>
+              </div>
+            </div>
+            <div class="h1 mt-16" style="font-size:31px">清流串口</div>
+            <div class="muted mt-6" style="font-size:14.5px;line-height:1.55">水站现场的蓝牙串口操控台<br>只连设备，不连互联网</div>
+
+            <div class="card mt-20" style="padding:6px 16px">
+              <div class="promise">
+                <span class="pi bg-blue"><i data-icon="bluetooth"></i></span>
+                <div><div class="pt">SPP 与 BLE UART</div><div class="ps">NUS 默认，可自定义 UUID</div></div>
+              </div>
+              <div class="promise">
+                <span class="pi bg-teal"><i data-icon="hash"></i></span>
+                <div><div class="pt">字节清晰可见</div><div class="ps">文本 / HEX · 校验 · Modbus RTU</div></div>
+              </div>
+              <div class="promise">
+                <span class="pi bg-amber"><i data-icon="book"></i></span>
+                <div><div class="pt">记录本地保留</div><div class="ps">采样点 · 样本编号 · 操作人</div></div>
+              </div>
+            </div>
+
+            <div class="card mt-12">
+              <div class="flex items-center justify-between gap-8">
+                <div class="h3">开始前检查</div>
+              </div>
+              <div class="seg compact mt-10" data-toggle-group style="background:var(--surface-3)">
+                <button type="button" class="active" data-value="12" aria-pressed="true">Android 12 及以上</button>
+                <button type="button" data-value="11" aria-pressed="false">Android 11 及以下</button>
+              </div>
+
+              <div class="mt-6" data-plat="12">
+                <div class="perm-row" data-perm>
+                  <span class="pi bg-blue"><i data-icon="bluetooth"></i></span>
+                  <div class="pm"><div class="pt">附近设备</div><div class="ps">扫描并连接蓝牙串口</div></div>
+                  <span class="pstate text-amber">待授权</span>
+                </div>
+                <div class="perm-row optional" data-perm data-optional="true">
+                  <span class="pi bg-gray"><i data-icon="info"></i></span>
+                  <div class="pm"><div class="pt">通知 <span class="tiny dim">（推荐）</span></div><div class="ps">连接期间显示前台服务通知</div></div>
+                  <span class="pstate">待授权</span>
+                </div>
+              </div>
+
+              <div class="mt-6 hide" data-plat="11">
+                <div class="perm-row" data-perm>
+                  <span class="pi bg-blue"><i data-icon="map-pin"></i></span>
+                  <div class="pm"><div class="pt">位置信息</div><div class="ps">Android 11 及以下扫描蓝牙时需要</div></div>
+                  <span class="pstate text-amber">待授权</span>
+                </div>
+                <div class="perm-row optional" data-perm data-optional="true">
+                  <span class="pi bg-gray"><i data-icon="info"></i></span>
+                  <div class="pm"><div class="pt">通知 <span class="tiny dim">（可选）</span></div><div class="ps">连接期间显示保活通知，断线时及时提醒</div></div>
+                  <span class="pstate">待授权</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="bottom-bar" style="flex-direction:column;align-items:stretch;gap:8px;padding-top:10px">
+          <button class="btn btn-primary btn-block btn-lg" type="button" id="grantBtn"><i data-icon="shield-check"></i><span>同意授权</span></button>
+          <a class="btn btn-ghost btn-block" href="01-home.html?state=disconnected" style="height:38px;font-size:13.5px">先浏览</a>
+        </div>
+      </main>
+
+      <div class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/proto.js"></script>
+<script>
+(function(){
+  var wrap = document.querySelector('.card [data-toggle-group]');
+  wrap.addEventListener('groupchange', function(e){
+    var v = e.detail.value;
+    document.querySelectorAll('[data-plat]').forEach(function(el){ el.classList.toggle('hide', el.getAttribute('data-plat') !== v); });
+  });
+  var granted = false;
+  var btn = document.getElementById('grantBtn');
+  btn.addEventListener('click', function(){
+    if (!granted) {
+      granted = true;
+      document.querySelectorAll('.perm-row .pstate').forEach(function(s){
+        var row = s.closest('.perm-row');
+        if (row.getAttribute('data-optional') === 'true') { s.textContent = '稍后再说'; s.className = 'pstate text-ink3'; }
+        else { s.textContent = '已允许'; s.className = 'pstate text-green'; }
+      });
+      btn.querySelector('span').textContent = '已就绪，进入设备页';
+      btn.querySelector('svg').outerHTML = '<i data-icon="check" class="ic"></i>';
+      hydrateIcons(btn);
+      toast('已完成演示授权：仅申请蓝牙与连接保活所需权限');
+    } else {
+      location.href = '01-home.html';
+    }
+  });
+})();
+</script>
+</body>
+</html>

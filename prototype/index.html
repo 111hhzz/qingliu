@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>清流串口 · 原型挑选画板</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#edf1f6; --card:#ffffff; --ink:#0e1b2c; --ink2:#33475f; --ink3:#64778e;
+  --line:rgba(14,27,44,.09); --line2:rgba(14,27,44,.14);
+  --blue:#0b6bff; --blue-soft:#e8f1ff; --teal:#0a9486; --red:#dc3d43; --amber:#b45309;
+  --shadow:0 1px 2px rgba(14,27,44,.04),0 10px 28px -18px rgba(14,27,44,.22);
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+button,textarea,input{font-family:inherit}
+.hide{display:none !important}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+a{color:var(--blue)}
+
+/* ---------- sticky top ---------- */
+.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1400px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.brand{display:flex;align-items:center;gap:11px;min-width:260px;flex:1 1 320px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,#0b6bff,#0a9486);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:0 8px 18px -8px rgba(11,107,255,.6);flex:none}
+.brand h1{margin:0;font-size:17px;font-weight:800;letter-spacing:.2px;line-height:1.25}
+.brand p{margin:2px 0 0;font-size:12px;color:var(--ink3)}
+.progress{flex:1 1 250px;max-width:400px;min-width:230px}
+.counts{display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;font-weight:650}
+.counts span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:#f1f4f8;color:var(--ink2)}
+.counts span b{font-weight:800}
+.counts .c-adopt{background:#e6f0ff;color:#0a56cc}
+.counts .c-pending{background:#fff4df;color:#9a5b00}
+.counts .c-reject{background:#fdeaea;color:#b8282e}
+.bar{height:6px;border-radius:99px;background:#e3e9f0;margin-top:7px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .25s}
+.bar i.b-pending{background:#f0a020}
+.bar i.b-reject{background:#e06065}
+.saved{margin-top:5px;font-size:11px;color:var(--ink3)}
+.top-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:11px;border:1px solid transparent;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .08s,background .15s,box-shadow .15s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--blue);color:#fff;box-shadow:0 8px 18px -10px rgba(11,107,255,.75)}
+.btn.primary:hover{background:#095fdc}
+.btn.ghost{background:#fff;border-color:var(--line2);color:var(--ink2)}
+.btn.ghost:hover{background:#f5f8fb}
+.btn.danger-ghost{background:#fff;border-color:rgba(220,61,67,.28);color:#c53036}
+.btn.danger-ghost:hover{background:#fdf1f1}
+.btn.sm{height:30px;padding:0 10px;font-size:12px;border-radius:9px}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1400px;margin:0 auto;padding:20px 24px 56px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.guide{padding:16px 18px 14px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 18px}
+.g-item{display:flex;flex-direction:column;gap:3px}
+.g-item b{font-size:12.5px;color:var(--ink);font-weight:800}
+.g-item span{font-size:12px;color:var(--ink3);line-height:1.65}
+.guide-note{margin-top:12px;padding-top:11px;border-top:1px dashed var(--line2);font-size:12px;color:var(--ink3);line-height:1.65}
+.guide-note b{color:#b8282e}
+.sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:24px 2px 12px}
+.sec-head h2{margin:0;font-size:17px;font-weight:800;letter-spacing:.2px}
+.sec-head p{margin:4px 0 0;font-size:12.5px;color:var(--ink3)}
+.sec-gap{margin-top:34px}
+.badge-count{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:var(--blue-soft);color:#0a56cc;font-size:12px;font-weight:800;vertical-align:2px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.fbtn{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:#fff;color:var(--ink2);font-size:12px;font-weight:650;cursor:pointer}
+.fbtn:hover{background:#f4f7fb}
+.fbtn.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.empty-filter{padding:26px;text-align:center;color:var(--ink3);font-size:13px;background:#fff;border:1px dashed var(--line2);border-radius:16px}
+
+/* ---------- page cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(318px,1fr));gap:18px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px;display:flex;flex-direction:column;gap:11px;transition:opacity .2s,border-color .2s,box-shadow .2s}
+.pcard[data-d="adopt"]{border-color:rgba(11,107,255,.55);box-shadow:0 0 0 2px rgba(11,107,255,.12),var(--shadow)}
+.pcard[data-d="pending"]{border-color:rgba(240,160,32,.6);box-shadow:0 0 0 2px rgba(240,160,32,.12),var(--shadow)}
+.pcard[data-d="reject"]{opacity:.66;border-color:rgba(220,61,67,.35)}
+.pcard[data-d="reject"] .preview{filter:grayscale(.5)}
+.pc-top{display:flex;align-items:flex-start;gap:10px}
+.pc-num{width:30px;height:30px;border-radius:10px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.pc-titles{min-width:0;flex:1}
+.pc-titles h3{margin:0;font-size:15.5px;font-weight:800;line-height:1.3}
+.pc-titles .fname{display:block;margin-top:2px;font-size:11px;color:var(--ink3)}
+.pc-status{flex:none;font-size:11px;font-weight:750;padding:3px 9px;border-radius:999px;background:#f1f4f8;color:#61748a;white-space:nowrap}
+.pcard[data-d="adopt"] .pc-status{background:#e6f0ff;color:#0a56cc}
+.pcard[data-d="pending"] .pc-status{background:#fff4df;color:#9a5b00}
+.pcard[data-d="reject"] .pc-status{background:#fdeaea;color:#b8282e}
+.pc-desc{margin:0;font-size:12.5px;line-height:1.65;color:var(--ink2);min-height:42px}
+.preview{position:relative;border-radius:16px;background:linear-gradient(180deg,#dfe7f0 0%,#e9eef4 100%);padding:31px 0 13px;display:flex;align-items:flex-start;justify-content:center;overflow:hidden}
+.screen-box{width:242px;height:512px;border-radius:26px;border:5px solid #101826;background:#101826;overflow:hidden;box-shadow:0 16px 32px -18px rgba(8,15,26,.5);flex:none}
+.screen-box iframe{width:390px;height:844px;border:0;display:block;transform:scale(.5949);transform-origin:top left;background:#fff}
+.preview-hint{position:absolute;left:50%;top:7px;transform:translateX(-50%);font-size:10.5px;font-weight:700;color:#3d5670;background:rgba(255,255,255,.72);border:1px solid rgba(14,27,44,.08);padding:2px 9px;border-radius:999px;pointer-events:none;white-space:nowrap}
+.states{display:flex;flex-wrap:wrap;gap:6px}
+.sbtn{font-size:11.5px;font-weight:650;padding:4px 9px;border-radius:999px;border:1px solid var(--line2);background:#f6f8fb;color:#3d526a;cursor:pointer;line-height:1.35}
+.sbtn:hover{background:#eef3f8}
+.sbtn.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.pc-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pc-links .spacer{flex:1}
+.pc-links .open-tab{font-size:12px;font-weight:650;text-decoration:none;color:var(--blue);padding:5px 4px}
+.pc-links .open-tab:hover{text-decoration:underline}
+.decide{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#f1f4f8;padding:4px;border-radius:13px}
+.decide button{height:31px;border:0;border-radius:9px;background:transparent;color:#52657c;font-size:12.5px;font-weight:750;cursor:pointer;transition:background .15s,color .15s}
+.decide button:hover{background:rgba(255,255,255,.7)}
+.decide button[data-decision="adopt"].on{background:var(--blue);color:#fff}
+.decide button[data-decision="pending"].on{background:#d98a12;color:#fff}
+.decide button[data-decision="reject"].on{background:var(--red);color:#fff}
+.note{width:100%;min-height:58px;border-radius:12px;border:1px solid var(--line2);background:#fafbfd;padding:8px 10px;font-size:12.5px;line-height:1.55;color:var(--ink);resize:vertical}
+.note:focus{outline:none;border-color:rgba(11,107,255,.6);box-shadow:0 0 0 3px rgba(11,107,255,.14);background:#fff}
+.note::placeholder{color:#93a3b5}
+
+/* ---------- state gallery ---------- */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:14px}
+.scard{display:flex;flex-direction:column;gap:8px;text-align:left;padding:9px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);cursor:pointer;transition:transform .12s,border-color .15s}
+.scard:hover{transform:translateY(-2px);border-color:rgba(11,107,255,.4)}
+.scard img{width:100%;aspect-ratio:390/844;object-fit:cover;object-position:top;border-radius:11px;border:1px solid var(--line);background:#e9eef4;display:block}
+.scard.img-missing img{display:none}
+.scard.img-missing::before{content:"点击打开实时预览";display:grid;place-items:center;width:100%;aspect-ratio:390/844;border-radius:11px;background:#e9eef4;color:var(--ink3);font-size:12px}
+.sc-name{font-size:12.5px;font-weight:750;color:var(--ink);line-height:1.35}
+.sc-sub{font-size:11px;color:var(--ink3);margin-top:1px}
+
+.foot{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--ink3);line-height:1.8}
+.foot p{margin:0 0 4px}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:none}
+.modal.open{display:flex}
+.modal-scrim{position:absolute;inset:0;background:rgba(6,12,22,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal-panel{position:relative;z-index:1;margin:auto;width:min(1060px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:#f4f7fa;border-radius:24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.4)}
+.modal-head{display:flex;align-items:center;gap:12px;padding:12px 16px 12px 20px;background:#fff;border-bottom:1px solid var(--line);flex:none}
+.mh-main{min-width:0;flex:1}
+.modal-title{font-size:16px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal-sub{font-size:11.5px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal-actions{display:flex;align-items:center;gap:8px;flex:none}
+.xbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:#fff;color:var(--ink2);font-size:15px;cursor:pointer;display:grid;place-items:center;flex:none}
+.xbtn:hover{background:#f2f5f9}
+.modal-states{display:flex;flex-wrap:wrap;gap:6px;padding:9px 20px;background:#fff;border-bottom:1px solid var(--line);flex:none;max-height:86px;overflow-y:auto}
+.modal-body{display:flex;gap:18px;padding:14px 18px 18px;overflow:auto;flex:1;min-height:0;align-items:flex-start;justify-content:center}
+.modal-screen-wrap{flex:none;border-radius:24px;border:6px solid #101826;background:#101826;overflow:hidden;box-shadow:0 18px 40px -20px rgba(8,15,26,.55);transition:width .15s,height .15s}
+.modal-screen-wrap iframe{width:390px;height:844px;border:0;display:block;transform-origin:top left;background:#fff}
+.modal-side{width:262px;flex:none;display:flex;flex-direction:column;gap:13px}
+.side-block{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.side-label{display:block;font-size:12px;font-weight:750;color:var(--ink2);margin-bottom:7px}
+.side-block .decide{background:#f1f4f8}
+.modal-side textarea{width:100%;min-height:112px;border-radius:10px;border:1px solid var(--line2);background:#fafbfd;padding:8px 10px;font-size:12.5px;line-height:1.6;color:var(--ink);resize:vertical}
+.modal-side textarea:focus{outline:none;border-color:rgba(11,107,255,.6);box-shadow:0 0 0 3px rgba(11,107,255,.14);background:#fff}
+.side-hint{background:#f0f6ff;border-color:rgba(11,107,255,.16);font-size:12px;color:#3d5670;line-height:1.7}
+.side-hint p{margin:0}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);z-index:200;background:#0e1b2c;color:#fff;font-size:13px;font-weight:600;padding:10px 16px;border-radius:12px;box-shadow:0 14px 30px -12px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 40px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:920px){
+  .modal-body{flex-direction:column;align-items:center}
+  .modal-side{width:100%;max-width:560px}
+}
+@media (max-width:640px){
+  .top-in{padding:10px 14px;gap:10px}
+  .wrap{padding:14px 12px 40px}
+  .brand h1{font-size:15.5px}
+  .progress{max-width:none;order:3;flex-basis:100%}
+  .top-actions{order:4;width:100%}
+  .top-actions .btn{flex:1}
+  .grid{grid-template-columns:1fr;gap:14px}
+  .sgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .sec-head h2{font-size:16px}
+  .modal-head{flex-wrap:wrap;padding:10px 12px}
+  .modal-actions{width:100%;justify-content:flex-end}
+  .modal-states{padding:8px 12px;max-height:70px}
+  .modal-body{padding:10px 10px 14px}
+  .decide button{height:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important}
+}
+/* ---- v2 设计规范覆盖：少圆角、去浮影、标签收敛、间距有节奏 ---- */
+:root{--radius:14px;--shadow:none}
+.logo{border-radius:10px;box-shadow:none}
+.counts span{border-radius:6px;padding:2px 7px}
+.bar{border-radius:3px}
+.btn{border-radius:10px}
+.btn.primary{box-shadow:none}
+.btn.sm{border-radius:8px}
+.card{box-shadow:none;border-color:var(--line)}
+.guide{padding:18px 20px 16px}
+.guide-grid{gap:10px 22px}
+.sec-head{margin:28px 2px 12px}
+.sec-gap{margin-top:40px}
+.fbtn{border-radius:9px;height:32px}
+.empty-filter{border-radius:12px}
+.grid{gap:20px}
+.pcard{border-radius:14px;box-shadow:none;padding:14px;gap:10px}
+.pcard[data-d="adopt"]{box-shadow:none;background:#fbfdff}
+.pcard[data-d="pending"]{box-shadow:none;background:#fffdf8}
+.pc-num{border-radius:8px}
+.pc-status{border-radius:6px;padding:2px 7px}
+.preview{border-radius:12px;padding:29px 0 12px}
+.screen-box{border-radius:18px;box-shadow:none}
+.preview-hint{border-radius:6px}
+.sbtn{border-radius:8px}
+.decide{border-radius:10px}
+.decide button{border-radius:7px}
+.note{border-radius:8px}
+.scard{border-radius:12px;box-shadow:none}
+.scard img{border-radius:8px}
+.scard:hover{transform:none;border-color:rgba(11,107,255,.45)}
+.scard.img-missing::before{border-radius:8px}
+.modal-panel{border-radius:16px}
+.xbtn{border-radius:8px}
+.modal-screen-wrap{border-radius:20px}
+.side-block{border-radius:12px}
+.modal-side textarea{border-radius:8px}
+.toast{border-radius:10px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">清</div>
+      <div>
+        <h1>清流串口 · 原型挑选画板</h1>
+        <p>依据《无广告蓝牙串口功能清单》渲染的 14 个页面与关键状态 · 纯本地 HTML 原型</p>
+      </div>
+    </div>
+    <div class="progress" aria-live="polite">
+      <div class="counts" id="counts"></div>
+      <div class="bar" aria-hidden="true"><i id="barAdopt"></i><i id="barPending" class="b-pending"></i><i id="barReject" class="b-reject"></i></div>
+      <div class="saved" id="savedAt">尚未修改 · 选择会自动保存在本机浏览器</div>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost" id="copyBtn" type="button">复制结果</button>
+      <button class="btn primary" id="exportBtn" type="button">导出挑选 JSON</button>
+      <button class="btn danger-ghost" id="resetBtn" type="button">重置</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="guide card" aria-label="使用说明">
+    <div class="guide-grid">
+      <div class="g-item"><b>1 · 逐页浏览</b><span>每张卡片内是可交互的实时 HTML 原型（按 390×844 手机视口等比缩放），可以直接点按钮、开弹层、切换状态。</span></div>
+      <div class="g-item"><b>2 · 放大与大窗</b><span>点「放大预览」可在接近原尺寸的窗口里操作，并切换该页全部状态；点「新标签打开」查看整页。</span></div>
+      <div class="g-item"><b>3 · 标记与备注</b><span>每页可选「采用 / 待定 / 不要」，并写下想改的地方；再点一次已选项可以取消标记。</span></div>
+      <div class="g-item"><b>4 · 导出结果</b><span>全部选完后点「导出挑选 JSON」或「复制结果」发回给我；选择只保存在本机浏览器，不会上传。</span></div>
+    </div>
+    <div class="guide-note">说明：当前仅交付 HTML 原型、调研与设计文档，<b>原生 Android App 尚未实现</b>；页面里的设备、日志、通信数据均为演示数据，不会发起任何网络请求。</div>
+  </section>
+
+  <section class="sec-head">
+    <div>
+      <h2>14 个主页面</h2>
+      <p>点击卡片里的状态标签可切换该页实时预览；每张卡片都可以直接交互。</p>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="按标记筛选">
+      <button class="fbtn active" data-filter="all" type="button">全部</button>
+      <button class="fbtn" data-filter="unmarked" type="button">未标记</button>
+      <button class="fbtn" data-filter="adopt" type="button">采用</button>
+      <button class="fbtn" data-filter="pending" type="button">待定</button>
+      <button class="fbtn" data-filter="reject" type="button">不要</button>
+      <button class="fbtn" data-filter="noted" type="button">有备注</button>
+    </div>
+  </section>
+
+  <section class="grid" id="pageGrid" aria-label="主页面卡片"></section>
+  <div class="empty-filter hide" id="emptyFilter">当前筛选条件下没有页面。切回「全部」即可查看 14 个页面。</div>
+
+  <section class="sec-head sec-gap">
+    <div>
+      <h2>关键状态与弹层 <span class="badge-count" id="stateCount">0</span></h2>
+      <p>截图用于快速扫视；点击任意一张即可在放大窗口中用实时 HTML 查看并操作。</p>
+    </div>
+  </section>
+  <section class="sgrid" id="stateGrid" aria-label="关键状态截图"></section>
+
+  <footer class="foot">
+    <p>清流串口 · 原型挑选画板 · 全部资源本地引用，无 CDN、无远程字体、无网络请求。</p>
+    <p>配套文档：<a href="../docs/01-调研补充与技术选型.md">01 调研补充与技术选型</a> · <a href="../docs/02-架构与详细设计.md">02 架构与详细设计</a> · <a href="../docs/03-页面清单与需求追踪.md">03 页面清单与需求追踪</a> · <a href="../docs/04-原型使用与验证记录.md">04 原型使用与验证记录</a></p>
+  </footer>
+</main>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-scrim" data-close-modal></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div class="mh-main">
+        <div class="modal-title" id="modalTitle">—</div>
+        <div class="modal-sub mono" id="modalSub">—</div>
+      </div>
+      <div class="modal-actions">
+        <a class="btn ghost sm" id="modalOpenTab" href="#" target="_blank" rel="noopener">新标签打开 ↗</a>
+        <button class="btn ghost sm" id="modalReload" type="button">重新加载</button>
+        <button class="xbtn" id="modalClose" type="button" aria-label="关闭放大预览"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+    <div class="modal-states" id="modalStates"></div>
+    <div class="modal-body">
+      <div class="modal-screen-wrap" id="modalScreenWrap"><iframe id="modalFrame" title="页面放大预览" src="about:blank"></iframe></div>
+      <aside class="modal-side">
+        <div class="side-block">
+          <div class="side-label">这一页的挑选</div>
+          <div class="decide" id="modalDecide">
+            <button type="button" data-decision="adopt">采用</button>
+            <button type="button" data-decision="pending">待定</button>
+            <button type="button" data-decision="reject">不要</button>
+          </div>
+        </div>
+        <div class="side-block">
+          <label class="side-label" for="modalNote">修改意见 / 备注</label>
+          <textarea id="modalNote" placeholder="例如：底部按钮再大一点；需要显示信号强度；高风险确认文案改一下…"></textarea>
+        </div>
+        <div class="side-block side-hint">
+          <p>提示：在左侧页面里可以直接点击体验（弹层、校验计算、按住 1.5 秒确认等）。这里的选择与备注会同步到卡片和导出结果。</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY = 'qingliu-picker-v1';
+  var PAGES = [
+    { id:'00', file:'00-onboarding.html', name:'首次启动 · 权限引导',
+      desc:'按 Android 12+ 与 Android 11 及以下分别说明权限；逐项授权演示，全部完成后进入设备页。',
+      states:[ { l:'默认', q:'' } ] },
+    { id:'01', file:'01-home.html', name:'设备首页',
+      desc:'当前连接仪表卡 / 未连接卡；三个快捷入口、已存设备列表、收藏与扫描附近设备入口。',
+      states:[ { l:'已连接（默认）', q:'' }, { l:'未连接', q:'?state=disconnected', png:'../screenshots/states/01-home-disconnected.png' } ] },
+    { id:'02', file:'02-scan.html', name:'扫描设备',
+      desc:'雷达扫描、类型与已配对筛选、名称 / MAC / 服务 UUID 过滤；空结果、蓝牙关闭、权限被拒状态。',
+      states:[ { l:'扫描中（默认）', q:'' },
+        { l:'过滤弹层', q:'?sheet=filter-sheet', png:'../screenshots/states/02-scan-filter.png' },
+        { l:'无结果', q:'?state=empty', png:'../screenshots/states/02-scan-empty.png' },
+        { l:'蓝牙未开启', q:'?state=bt-off', png:'../screenshots/states/02-scan-off.png' },
+        { l:'权限被拒', q:'?state=denied', png:'../screenshots/states/02-scan-denied.png' } ] },
+    { id:'03', file:'03-connect.html', name:'连接配置',
+      desc:'SPP 默认 UUID 与自定义；BLE NUS 默认与自定义 Service / RX / TX UUID、写入方式、MTU 与重连；含配对提示与连接中。',
+      states:[ { l:'经典 SPP（默认）', q:'' },
+        { l:'BLE UART', q:'?type=ble', png:'../screenshots/03-connect-ble.png' },
+        { l:'未配对提示', q:'?pair=1', png:'../screenshots/states/03-connect-pair.png' },
+        { l:'连接中', q:'?state=connecting', png:'../screenshots/states/03-connect-connecting.png' } ] },
+    { id:'04', file:'04-terminal.html', name:'收发终端（核心）',
+      desc:'日志区 + 快捷命令条 + 发送栏；普通命令预览、高风险按住 1.5 秒、急停、发送历史回填、防连点冷却、清屏保留留痕。',
+      states:[ { l:'已连接（默认）', q:'' },
+        { l:'普通命令预览', q:'?sheet=preview', png:'../screenshots/states/04-terminal-preview.png' },
+        { l:'高风险按住确认', q:'?sheet=high-risk', png:'../screenshots/states/04-terminal-high-risk.png' },
+        { l:'急停确认', q:'?sheet=estop-sheet', png:'../screenshots/states/04-terminal-estop.png' },
+        { l:'发送与显示设置', q:'?sheet=send-settings-sheet', png:'../screenshots/states/04-terminal-send-settings.png' },
+        { l:'发送历史', q:'?sheet=history-sheet', png:'../screenshots/states/04-terminal-history.png' },
+        { l:'现场信息', q:'?sheet=session-sheet', png:'../screenshots/states/04-terminal-session.png' },
+        { l:'更多操作', q:'?sheet=more-sheet', png:'../screenshots/states/04-terminal-more.png' },
+        { l:'清空显示确认', q:'?sheet=clear-dialog', png:'../screenshots/states/04-terminal-clear.png' },
+        { l:'未连接 / 断开', q:'?state=disconnected', png:'../screenshots/states/04-terminal-disconnected.png' } ] },
+    { id:'05', file:'05-commands.html', name:'快捷命令',
+      desc:'按设备分组的命令卡；普通命令先预览实际字节再发送，高风险按住确认；更多菜单、删除确认、导入导出。',
+      states:[ { l:'列表（默认）', q:'' },
+        { l:'普通命令预览', q:'?sheet=preview', png:'../screenshots/states/05-commands-preview.png' },
+        { l:'高风险按住确认', q:'?sheet=high-risk', png:'../screenshots/states/05-commands-high-risk.png' },
+        { l:'切换设备', q:'?sheet=device-sheet', png:'../screenshots/states/05-commands-device.png' },
+        { l:'导入 / 导出', q:'?sheet=io-sheet', png:'../screenshots/states/05-commands-io.png' },
+        { l:'更多菜单', q:'?sheet=menu-sheet', png:'../screenshots/states/05-commands-menu.png' } ] },
+    { id:'06', file:'06-command-edit.html', name:'命令编辑',
+      desc:'顶部实时字节预览；文本 / HEX 切换、编码、换行、校验、字节序、帧头帧尾；风险等级与风险说明；删除确认。',
+      states:[ { l:'默认', q:'' } ] },
+    { id:'07', file:'07-tasks.html', name:'自动与顺序任务',
+      desc:'循环发送（间隔 / 次数）与顺序任务（等待响应、超时、重试、固定延时）；运行状态卡、进度与底部停止按钮。',
+      states:[ { l:'循环空闲（默认）', q:'' },
+        { l:'运行中', q:'?state=running', png:'../screenshots/states/07-tasks-running.png' },
+        { l:'顺序任务', q:'?tab=sequence', png:'../screenshots/states/07-tasks-sequence.png' } ] },
+    { id:'08', file:'08-protocol-tools.html', name:'协议工具',
+      desc:'校验与组帧实时计算（CRC16-Modbus / CRC8 / XOR / 累加和、大小端、帧头尾）；Modbus RTU 主站 03 / 04 / 06 / 10 构造与响应解析。',
+      states:[ { l:'校验与组帧（默认）', q:'' },
+        { l:'Modbus 主站', q:'?tab=modbus', png:'../screenshots/states/08-protocol-modbus.png' },
+        { l:'Modbus 写单寄存器', q:'?tab=modbus&fn=06' } ] },
+    { id:'09', file:'09-logs.html', name:'会话记录',
+      desc:'本地存储占用与自动清理上限；搜索、按设备筛选；会话按日期分组，支持导出当前筛选结果。',
+      states:[ { l:'默认', q:'' } ] },
+    { id:'10', file:'10-session-detail.html', name:'会话详情',
+      desc:'摘要与字段对齐提示、只读日志（TX / RX / 高风险 / 异常过滤 + 搜索）；现场信息编辑；TXT / CSV / JSON 导出与预览。',
+      states:[ { l:'详情（默认）', q:'' },
+        { l:'导出会话', q:'?sheet=export', png:'../screenshots/states/10-session-export.png' },
+        { l:'现场信息', q:'?sheet=session', png:'../screenshots/states/10-session-info.png' } ] },
+    { id:'11', file:'11-device-profile.html', name:'设备档案',
+      desc:'基本信息、通信默认值、快捷命令与安全、最近记录；收藏设备、删除档案（不影响历史会话）。',
+      states:[ { l:'默认', q:'' },
+        { l:'协议模式选择', q:'?picker=protocol', png:'../screenshots/states/11-profile-picker.png' },
+        { l:'编码选择', q:'?picker=encoding' } ] },
+    { id:'12', file:'12-settings.html', name:'设置',
+      desc:'隐私高亮卡；权限与设备状态、重连 / 前台服务、发送默认值、日志与存储、外观与关于；清空全部日志二次确认。',
+      states:[ { l:'默认', q:'' },
+        { l:'默认校验选择', q:'?picker=crc', png:'../screenshots/states/12-settings-picker.png' },
+        { l:'日志自动清理', q:'?picker=retention' } ] },
+    { id:'13', file:'13-privacy.html', name:'隐私与权限',
+      desc:'权限清单与明确不申请项、数据三步流、云备份关闭说明、field-session/v1 导出示例、验证方法与第三方许可。',
+      states:[ { l:'默认', q:'' } ] }
+  ];
+  var DEC_LABEL = { '':'未标记', adopt:'采用', pending:'待定', reject:'不要' };
+
+  // ---------- storage ----------
+  var store = {};
+  var storageOk = true;
+  try {
+    store = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+  } catch (e) { store = {}; storageOk = false; }
+  function rec(id){
+    if (!store[id] || typeof store[id] !== 'object') store[id] = { decision:'', note:'' };
+    if (typeof store[id].decision !== 'string') store[id].decision = '';
+    if (typeof store[id].note !== 'string') store[id].note = '';
+    return store[id];
+  }
+  PAGES.forEach(function(p){ rec(p.id); });
+  var saveTimer = null;
+  function saveNow(msg){
+    if (storageOk) {
+      try { localStorage.setItem(KEY, JSON.stringify(store)); }
+      catch (e) { storageOk = false; }
+    }
+    var d = new Date();
+    var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2), ss = ('0' + d.getSeconds()).slice(-2);
+    var el = document.getElementById('savedAt');
+    if (!storageOk) { el.textContent = '当前浏览器禁止本地存储，选择只保留在本页，请用「导出挑选 JSON」保存结果'; return; }
+    el.textContent = (msg || '已保存') + ' · ' + hh + ':' + mm + ':' + ss + '（仅保存在本机浏览器）';
+  }
+  function saveSoon(msg){
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ saveTimer = null; saveNow(msg); }, 220);
+  }
+
+  // ---------- helpers ----------
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function pageUrl(p, si, bust){ return 'pages/' + p.file + (p.states[si] && p.states[si].q ? p.states[si].q : '') + (bust ? ((p.states[si].q ? '&' : '?') + '_r=' + Date.now()) : ''); }
+  function findPage(id){ for (var i = 0; i < PAGES.length; i++) if (PAGES[i].id === id) return PAGES[i]; return null; }
+  var cur = {}; // per-page current state index
+  PAGES.forEach(function(p){ cur[p.id] = 0; });
+
+  // ---------- build page cards ----------
+  var grid = document.getElementById('pageGrid');
+  PAGES.forEach(function(p){
+    var card = document.createElement('article');
+    card.className = 'pcard';
+    card.setAttribute('data-id', p.id);
+    var stateBtns = p.states.map(function(s, i){
+      return '<button class="sbtn' + (i === 0 ? ' active' : '') + '" type="button" data-state="' + i + '">' + esc(s.l) + '</button>';
+    }).join('');
+    card.innerHTML =
+      '<div class="pc-top">' +
+        '<span class="pc-num">' + p.id + '</span>' +
+        '<div class="pc-titles"><h3>' + esc(p.name) + '</h3><span class="fname mono">' + esc(p.file) + '</span></div>' +
+        '<span class="pc-status" data-role="status">未标记</span>' +
+      '</div>' +
+      '<p class="pc-desc">' + esc(p.desc) + '</p>' +
+      '<div class="preview">' +
+        '<span class="preview-hint">实时 HTML · 可交互</span>' +
+        '<div class="screen-box"><iframe title="' + esc(p.name) + ' 实时预览" src="' + pageUrl(p, 0) + '" loading="eager"></iframe></div>' +
+      '</div>' +
+      '<div class="states" role="group" aria-label="切换 ' + esc(p.name) + ' 状态">' + stateBtns + '</div>' +
+      '<div class="pc-links">' +
+        '<button class="btn primary sm" type="button" data-role="zoom">放大预览</button>' +
+        '<button class="btn ghost sm" type="button" data-role="reload">刷新</button>' +
+        '<span class="spacer"></span>' +
+        '<a class="open-tab" data-role="opentab" href="' + pageUrl(p, 0) + '" target="_blank" rel="noopener">新标签打开 ↗</a>' +
+      '</div>' +
+      '<div class="decide" role="group" aria-label="' + esc(p.name) + ' 挑选结论">' +
+        '<button type="button" data-decision="adopt">采用</button>' +
+        '<button type="button" data-decision="pending">待定</button>' +
+        '<button type="button" data-decision="reject">不要</button>' +
+      '</div>' +
+      '<textarea class="note" data-role="note" rows="2" placeholder="修改意见 / 备注：哪里不顺手、要加什么、文案怎么改…" aria-label="' + esc(p.name) + ' 备注"></textarea>';
+    grid.appendChild(card);
+  });
+
+  // ---------- state gallery ----------
+  var stateGrid = document.getElementById('stateGrid');
+  var stateItems = [];
+  PAGES.forEach(function(p){
+    p.states.forEach(function(s, si){
+      if (s.png) stateItems.push({ p:p, si:si, s:s });
+    });
+  });
+  document.getElementById('stateCount').textContent = stateItems.length;
+  stateItems.forEach(function(it){
+    var btn = document.createElement('button');
+    btn.className = 'scard';
+    btn.type = 'button';
+    btn.setAttribute('data-id', it.p.id);
+    btn.setAttribute('data-state', String(it.si));
+    btn.innerHTML = '<img loading="lazy" alt="' + esc(it.p.name + ' · ' + it.s.l) + ' 截图" src="' + it.s.png + '">' +
+      '<div><div class="sc-name">' + esc(it.s.l) + '</div><div class="sc-sub">' + it.p.id + ' · ' + esc(it.p.name) + '</div></div>';
+    var img = btn.querySelector('img');
+    img.addEventListener('error', function(){ btn.classList.add('img-missing'); });
+    stateGrid.appendChild(btn);
+  });
+
+  // ---------- sync UI ----------
+  function getCard(id){ return grid.querySelector('.pcard[data-id="' + id + '"]'); }
+  function syncCard(p){
+    var card = getCard(p.id); if (!card) return;
+    var r = rec(p.id);
+    card.setAttribute('data-d', r.decision);
+    card.querySelector('[data-role="status"]').textContent = DEC_LABEL[r.decision] || '未标记';
+    card.querySelectorAll('[data-decision]').forEach(function(b){
+      var on = b.getAttribute('data-decision') === r.decision;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var ta = card.querySelector('[data-role="note"]');
+    if (document.activeElement !== ta && ta.value !== r.note) ta.value = r.note;
+  }
+  function syncModalControls(){
+    var m = modal.dataset.id ? findPage(modal.dataset.id) : null; if (!m) return;
+    var r = rec(m.id);
+    modalDecide.querySelectorAll('[data-decision]').forEach(function(b){
+      var on = b.getAttribute('data-decision') === r.decision;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (document.activeElement !== modalNote && modalNote.value !== r.note) modalNote.value = r.note;
+  }
+  function updateSummary(){
+    var c = { adopt:0, pending:0, reject:0, none:0 };
+    PAGES.forEach(function(p){ var d = rec(p.id).decision; if (d === 'adopt') c.adopt++; else if (d === 'pending') c.pending++; else if (d === 'reject') c.reject++; else c.none++; });
+    document.getElementById('counts').innerHTML =
+      '<span class="c-adopt">采用 <b>' + c.adopt + '</b></span>' +
+      '<span class="c-pending">待定 <b>' + c.pending + '</b></span>' +
+      '<span class="c-reject">不要 <b>' + c.reject + '</b></span>' +
+      '<span>未标记 <b>' + c.none + '</b></span>';
+    var n = PAGES.length;
+    document.getElementById('barAdopt').style.width = (c.adopt / n * 100) + '%';
+    document.getElementById('barPending').style.width = (c.pending / n * 100) + '%';
+    document.getElementById('barReject').style.width = (c.reject / n * 100) + '%';
+  }
+  var filter = 'all';
+  function matches(p){
+    var r = rec(p.id);
+    if (filter === 'all') return true;
+    if (filter === 'unmarked') return !r.decision;
+    if (filter === 'noted') return r.note.trim().length > 0;
+    return r.decision === filter;
+  }
+  function applyFilter(){
+    var visible = 0;
+    PAGES.forEach(function(p){
+      var ok = matches(p);
+      getCard(p.id).classList.toggle('hide', !ok);
+      if (ok) visible++;
+    });
+    document.getElementById('emptyFilter').classList.toggle('hide', visible !== 0);
+    document.querySelectorAll('#filters .fbtn').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-filter') === filter); });
+  }
+  function refreshAll(){
+    PAGES.forEach(syncCard);
+    updateSummary();
+    applyFilter();
+    syncModalControls();
+  }
+
+  // ---------- decisions & notes ----------
+  function setDecision(id, d){
+    var r = rec(id);
+    r.decision = (r.decision === d) ? '' : d;
+    saveSoon('已保存');
+    refreshAll();
+  }
+  grid.addEventListener('click', function(e){
+    var t = e.target;
+    var decBtn = t.closest && t.closest('[data-decision]');
+    if (decBtn) {
+      var card = decBtn.closest('.pcard');
+      setDecision(card.getAttribute('data-id'), decBtn.getAttribute('data-decision'));
+      return;
+    }
+    var sBtn = t.closest && t.closest('[data-state]');
+    if (sBtn && sBtn.classList.contains('sbtn')) {
+      var card2 = sBtn.closest('.pcard');
+      var p = findPage(card2.getAttribute('data-id'));
+      var si = parseInt(sBtn.getAttribute('data-state'), 10) || 0;
+      cur[p.id] = si;
+      card2.querySelector('.screen-box iframe').src = pageUrl(p, si, true);
+      card2.querySelectorAll('.sbtn').forEach(function(b){ b.classList.toggle('active', parseInt(b.getAttribute('data-state'), 10) === si); });
+      var tab = card2.querySelector('[data-role="opentab"]');
+      if (tab) tab.setAttribute('href', pageUrl(p, si));
+      return;
+    }
+    var zoomBtn = t.closest && t.closest('[data-role="zoom"]');
+    if (zoomBtn) {
+      var card3 = zoomBtn.closest('.pcard');
+      openModal(card3.getAttribute('data-id'), cur[card3.getAttribute('data-id')] || 0);
+      return;
+    }
+    var reloadBtn = t.closest && t.closest('[data-role="reload"]');
+    if (reloadBtn) {
+      var card4 = reloadBtn.closest('.pcard');
+      var p4 = findPage(card4.getAttribute('data-id'));
+      card4.querySelector('.screen-box iframe').src = pageUrl(p4, cur[p4.id] || 0, true);
+      return;
+    }
+  });
+  grid.addEventListener('input', function(e){
+    var ta = e.target.closest && e.target.closest('[data-role="note"]');
+    if (!ta) return;
+    var card = ta.closest('.pcard');
+    var id = card.getAttribute('data-id');
+    rec(id).note = ta.value;
+    saveSoon('已保存');
+    if (filter === 'noted') applyFilter();
+    syncModalControls();
+    updateSummary();
+  });
+  document.querySelectorAll('#filters .fbtn').forEach(function(b){
+    b.addEventListener('click', function(){
+      filter = b.getAttribute('data-filter');
+      applyFilter();
+    });
+  });
+
+  // ---------- modal ----------
+  var modal = document.getElementById('modal');
+  var modalTitle = document.getElementById('modalTitle');
+  var modalSub = document.getElementById('modalSub');
+  var modalStates = document.getElementById('modalStates');
+  var modalFrame = document.getElementById('modalFrame');
+  var modalScreenWrap = document.getElementById('modalScreenWrap');
+  var modalOpenTab = document.getElementById('modalOpenTab');
+  var modalDecide = document.getElementById('modalDecide');
+  var modalNote = document.getElementById('modalNote');
+
+  function fitModal(){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var narrow = vw < 920;
+    var panelW = Math.min(1060, vw - 24);
+    var availW = panelW - 36 - (narrow ? 0 : 280);
+    var availH = vh - 24 - 64 - 48 - 32;
+    var s;
+    if (narrow) s = Math.min(1, (vw - 24 - 36) / 390, 0.86);
+    else s = Math.min(1, availW / 390, Math.max(0.42, availH / 844));
+    modalScreenWrap.style.width = Math.round(390 * s + 12) + 'px';
+    modalScreenWrap.style.height = Math.round(844 * s + 12) + 'px';
+    modalFrame.style.transform = 'scale(' + s + ')';
+  }
+  function renderModalStates(p, si){
+    modalStates.innerHTML = p.states.map(function(s, i){
+      return '<button class="sbtn' + (i === si ? ' active' : '') + '" type="button" data-state="' + i + '">' + esc(s.l) + '</button>';
+    }).join('');
+  }
+  function openModal(id, si){
+    var p = findPage(id); if (!p) return;
+    si = si || 0; cur[p.id] = si;
+    modal.dataset.id = p.id;
+    modalTitle.textContent = p.id + ' · ' + p.name;
+    modalSub.textContent = p.file + (p.states[si].q || '');
+    renderModalStates(p, si);
+    modalOpenTab.setAttribute('href', pageUrl(p, si));
+    modalFrame.src = pageUrl(p, si, true);
+    modalNote.value = rec(p.id).note;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    fitModal();
+    syncModalControls();
+  }
+  function closeModal(){
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    modalFrame.src = 'about:blank';
+    delete modal.dataset.id;
+  }
+  modal.querySelector('[data-close-modal]').addEventListener('click', closeModal);
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modalReload').addEventListener('click', function(){
+    var p = modal.dataset.id ? findPage(modal.dataset.id) : null; if (!p) return;
+    var si = cur[p.id] || 0;
+    modalFrame.src = pageUrl(p, si, true);
+  });
+  modalStates.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-state]'); if (!b) return;
+    var p = modal.dataset.id ? findPage(modal.dataset.id) : null; if (!p) return;
+    var si = parseInt(b.getAttribute('data-state'), 10) || 0;
+    cur[p.id] = si;
+    modalSub.textContent = p.file + (p.states[si].q || '');
+    modalOpenTab.setAttribute('href', pageUrl(p, si));
+    modalFrame.src = pageUrl(p, si, true);
+    renderModalStates(p, si);
+  });
+  modalDecide.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-decision]'); if (!b) return;
+    if (!modal.dataset.id) return;
+    setDecision(modal.dataset.id, b.getAttribute('data-decision'));
+  });
+  modalNote.addEventListener('input', function(){
+    if (!modal.dataset.id) return;
+    var id = modal.dataset.id;
+    rec(id).note = modalNote.value;
+    saveSoon('已保存');
+    var card = getCard(id);
+    if (card) { var ta = card.querySelector('[data-role="note"]'); if (ta.value !== modalNote.value) ta.value = modalNote.value; }
+    if (filter === 'noted') applyFilter();
+    updateSummary();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+  window.addEventListener('resize', function(){ if (modal.classList.contains('open')) fitModal(); });
+
+  stateGrid.addEventListener('click', function(e){
+    var c = e.target.closest && e.target.closest('.scard'); if (!c) return;
+    openModal(c.getAttribute('data-id'), parseInt(c.getAttribute('data-state'), 10) || 0);
+  });
+
+  // ---------- export / copy / reset ----------
+  function buildPayload(){
+    var pages = PAGES.map(function(p){
+      var r = rec(p.id);
+      return { id:p.id, file:p.file, name:p.name, decision:r.decision || 'unmarked', note:r.note.trim() };
+    });
+    var sum = { adopt:0, pending:0, reject:0, unmarked:0 };
+    pages.forEach(function(p){ sum[p.decision] += 1; });
+    var d = new Date();
+    return {
+      product:'清流串口（工作名）',
+      board:'prototype-picker',
+      schema:'clearflow-picker/v1',
+      exported_at: d.toISOString(),
+      summary: sum,
+      legend:{ adopt:'采用', pending:'待定', reject:'不要', unmarked:'未标记' },
+      pages: pages
+    };
+  }
+  var toastTimer = null;
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+  }
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    var payload = buildPayload();
+    var d = new Date();
+    var stamp = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '-' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2);
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = '清流串口-页面挑选-' + stamp + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    saveNow('已导出');
+    showToast('已导出挑选 JSON（采用 ' + payload.summary.adopt + ' · 待定 ' + payload.summary.pending + ' · 不要 ' + payload.summary.reject + ' · 未标记 ' + payload.summary.unmarked + '）');
+  });
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var text = JSON.stringify(buildPayload(), null, 2);
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      showToast(ok ? '挑选结果已复制到剪贴板' : '复制失败：请改用「导出挑选 JSON」');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ showToast('挑选结果已复制到剪贴板'); }, fallback);
+    } else fallback();
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    var any = PAGES.some(function(p){ var r = rec(p.id); return r.decision || r.note.trim(); });
+    if (!any) { showToast('当前没有需要重置的挑选'); return; }
+    if (!window.confirm('确定清空全部挑选结论与备注吗？此操作不可撤销，建议先导出 JSON。')) return;
+    store = {};
+    PAGES.forEach(function(p){ rec(p.id); });
+    PAGES.forEach(function(p){
+      var card = getCard(p.id);
+      var ta = card && card.querySelector('[data-role="note"]');
+      if (ta) ta.value = '';
+    });
+    modalNote.value = '';
+    saveNow('已重置');
+    refreshAll();
+    showToast('已重置全部挑选与备注');
+  });
+
+  // ---------- init ----------
+  var hasSaved = false;
+  try { hasSaved = Object.keys(JSON.parse(localStorage.getItem(KEY) || '{}')).length > 0; } catch (e) { hasSaved = false; }
+  refreshAll();
+  if (!storageOk) document.getElementById('savedAt').textContent = '当前浏览器禁止本地存储，选择只保留在本页，请用「导出挑选 JSON」保存结果';
+  else if (hasSaved) document.getElementById('savedAt').textContent = '已载入上次保存在本机的挑选结果';
+  saveNow('画板已就绪');
+  if (!storageOk) document.getElementById('savedAt').textContent = '当前浏览器禁止本地存储，选择只保留在本页，请用「导出挑选 JSON」保存结果';
+  else if (hasSaved) document.getElementById('savedAt').textContent = '已载入上次保存在本机的挑选结果';
+})();
+</script>
+</body>
+</html>
